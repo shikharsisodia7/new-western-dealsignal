@@ -3,10 +3,15 @@ import { attachDatabasePool } from "@vercel/functions";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { readEnv } from "@/env";
+import { withVerifiedTls } from "./connection";
 import * as schema from "./schema";
 
 function connect() {
-  const pool = new Pool({ connectionString: readEnv().DATABASE_URL, max: 5, idleTimeoutMillis: 5_000 });
+  const pool = new Pool({
+    connectionString: withVerifiedTls(readEnv().DATABASE_URL),
+    max: 5,
+    idleTimeoutMillis: 5_000,
+  });
   // Lets Vercel close idle connections before it suspends the function.
   attachDatabasePool(pool);
   return drizzle(pool, { schema });

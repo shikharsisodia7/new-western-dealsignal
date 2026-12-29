@@ -27,7 +27,7 @@ const SOURCES = {
     name: "J.D. Power, Q3 2026",
     url: "https://www.jdpower.com/business/news/quarterly-share-of-wallet-tracker-u-s-utilities-october-2026/",
   },
-  selling: { name: "Homes.com", url: "https://www.homes.com/learn/how-much-does-it-cost-to-sell-a-home/" },
+  selling: { name: "Redfin, seller closing costs", url: "https://www.redfin.com/blog/closing-costs-for-sellers" },
   vacancy: { name: "Census, Q2 2026", url: "https://www.census.gov/housing/hvs/files/qtr226/Q226press.pdf" },
   management: { name: "iPropertyManagement", url: "https://ipropertymanagement.com/research/property-management-fees" },
   maintenance: {
@@ -95,7 +95,7 @@ const FLIP_FIELDS: FieldSpec[] = [
     unit: "% of ARV",
     step: 1,
     stepLabel: "1 point",
-    why: "Agent commissions, title and transfer costs. The usual range is 6% to 10%.",
+    why: "About 6% in agent commissions plus 2% in closing costs, which usually run 1% to 3%.",
     source: SOURCES.selling,
   },
 ];
@@ -116,7 +116,7 @@ const HOLD_FIELDS: FieldSpec[] = [
     unit: "% of rent collected",
     step: 1,
     stepLabel: "1 point",
-    why: "The national average is 10%. Set it to 0 if you manage it yourself.",
+    why: "Most managers charge around 10%. Set it to 0 if you manage it yourself.",
     source: SOURCES.management,
   },
   {

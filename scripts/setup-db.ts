@@ -4,6 +4,7 @@ import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { getTableColumns, sql } from "drizzle-orm";
 import { Client } from "pg";
 import raw from "../data/properties.json";
+import { withVerifiedTls } from "../src/db/connection";
 import { properties } from "../src/db/schema";
 import { listingSchema } from "../src/lib/listing-schema";
 
@@ -12,7 +13,7 @@ async function main() {
   if (!url) throw new Error("Set DATABASE_URL. See .env.example.");
 
   const rows = raw.map((r) => listingSchema.parse(r));
-  const client = new Client({ connectionString: url });
+  const client = new Client({ connectionString: withVerifiedTls(url) });
   await client.connect();
   try {
     const db = drizzle(client);
