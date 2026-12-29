@@ -66,7 +66,7 @@ export function DealTable() {
   const rows = useMemo(() => applyFilters(ranked, filters, settings.rankBy), [ranked, filters, settings.rankBy]);
 
   return (
-    <section aria-labelledby="all-listings" className="pt-4">
+    <section aria-labelledby="all-listings" className="min-h-dvh pt-4">
       <h2 id="all-listings" className="section-title mb-3">
         All listings
       </h2>
@@ -82,10 +82,10 @@ export function DealTable() {
         </div>
       ) : (
         <>
-          <div className="panel mt-3 hidden md:block">
+          <div className="panel mt-3 hidden overflow-clip md:block">
             <table className="w-full text-sm">
               <thead className="text-left text-muted">
-                <tr className="border-b border-line [&>th]:px-3 [&>th]:py-1.5 [&>th]:font-medium">
+                <tr className="border-b border-line bg-paper/60 [&>th]:px-3 [&>th]:py-2 [&>th]:font-medium">
                   <SortHeader label="Rank" keys={["rank"]} ascending={["rank"]} />
                   <th scope="col">Property</th>
                   <SortHeader label="Price" keys={["priceLow", "priceHigh"]} ascending={["priceLow"]} />
@@ -104,14 +104,14 @@ export function DealTable() {
                 {rows.map((row) => (
                   <tr
                     key={row.listing.id}
-                    className="border-b border-line transition-colors last:border-0 hover:bg-paper [&>td]:px-3 [&>td]:py-2"
+                    className="border-b border-line transition-colors last:border-0 hover:bg-paper [&>td]:px-3 [&>td]:py-3"
                   >
                     <td>
                       <RankCell row={row} />
                     </td>
-                    <th scope="row" className="px-3 py-2 text-left font-normal">
+                    <th scope="row" className="px-3 py-3 text-left font-normal">
                       <span className="flex flex-wrap items-baseline gap-x-3">
-                        <PropertyLink id={row.listing.id} className="font-medium underline-offset-3 hover:underline">
+                        <PropertyLink id={row.listing.id} className="font-semibold underline-offset-3 hover:underline">
                           {row.listing.address}
                         </PropertyLink>
                         <DataFlag row={row} />

@@ -1,16 +1,16 @@
 @import "tailwindcss";
 
 @theme {
-  --color-paper: #f7f6f3;
-  --color-sunken: #efede8;
+  --color-paper: #f4f2ed;
+  --color-sunken: #e9e6de;
   --color-surface: #ffffff;
-  --color-ink: #17212b;
-  --color-muted: #59636e;
-  --color-line: #e4e1da;
+  --color-ink: #0d1b2a;
+  --color-muted: #56616d;
+  --color-line: #e3dfd6;
   --color-control: #8b929a;
-  --color-accent: #0b6b4f;
-  --color-accent-strong: #085540;
-  --color-accent-soft: #e3f1ec;
+  --color-accent: #047857;
+  --color-accent-strong: #065f46;
+  --color-accent-soft: #d5f2e5;
   --color-loss: #a8261c;
   --color-loss-soft: #fbeae8;
   --color-caution: #855000;
@@ -19,10 +19,18 @@
   --color-bar-price: #1c3553;
   --color-bar-repairs: #5a7da6;
   --color-bar-costs: #a3b9d1;
-  --color-bar-gain: #15875f;
-  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --color-bar-gain: #10a374;
+  --color-night: #0d1b2a;
+  --color-night-raised: #17293b;
+  --color-night-line: #2b4056;
+  --color-night-muted: #a9b8c8;
+  --color-mint: #5ee6b0;
+  --color-coral: #ff9d8f;
+  --color-amber: #ffd27a;
+  --font-sans: var(--font-geist), system-ui, sans-serif;
   --text-xs: 0.75rem;
-  --shadow-raised: 0 1px 2px rgb(23 33 43 / 0.06);
+  --shadow-raised: 0 1px 2px rgb(13 27 42 / 0.08);
+  --shadow-float: 0 12px 32px -12px rgb(13 27 42 / 0.35);
 }
 
 @layer base {
@@ -52,15 +60,15 @@
 
 @layer components {
   .panel {
-    @apply rounded-lg border border-line bg-surface;
+    @apply rounded-xl border border-line bg-surface;
   }
 
   .page-title {
-    @apply text-[1.375rem] leading-7 font-semibold tracking-tight md:text-2xl md:leading-8;
+    @apply text-2xl leading-8 font-semibold tracking-[-0.025em] md:text-[1.875rem] md:leading-9;
   }
 
   .section-title {
-    @apply text-base font-semibold tracking-tight;
+    @apply text-lg font-semibold tracking-[-0.015em];
   }
 
   .field {
@@ -68,11 +76,28 @@
   }
 
   .button {
-    @apply inline-flex h-11 items-center justify-center gap-2 rounded-md border border-control bg-surface px-3.5 text-sm font-medium whitespace-nowrap text-ink transition-colors hover:border-ink hover:bg-paper disabled:pointer-events-none disabled:opacity-50 md:h-9;
+    @apply inline-flex h-11 items-center justify-center gap-2 rounded-md border border-control bg-surface px-3.5 text-sm font-medium whitespace-nowrap text-ink transition-colors hover:border-ink hover:bg-paper disabled:pointer-events-none disabled:opacity-50 md:h-10;
   }
 
   .button-primary {
     @apply border-accent bg-accent text-white hover:border-accent-strong hover:bg-accent-strong;
+  }
+
+  /** Everything inside a .night panel sits on navy. */
+  .night {
+    @apply rounded-xl bg-night text-white;
+  }
+
+  .night :focus-visible {
+    outline-color: var(--color-mint);
+  }
+
+  .button-mint {
+    @apply border-mint bg-mint font-semibold text-night hover:border-white hover:bg-white;
+  }
+
+  .button-night {
+    @apply border-night-line bg-night-raised text-white hover:border-night-muted hover:bg-night-line;
   }
 
   .link {

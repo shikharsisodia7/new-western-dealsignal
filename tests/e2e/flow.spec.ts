@@ -156,6 +156,27 @@ test("a scenario changes results everywhere and can be undone", async ({ page })
   await expect(page.getByRole("status").filter({ hasText: "Scenario on:" })).toHaveCount(0);
 });
 
+test("a square in the sensitivity grid sets the scenario, and the reset clears it", async ({ page }) => {
+  await page.goto("/property/P021");
+  const square = page.getByRole("button", { name: "Repairs +20%, ARV \u221210%: 29.2%" });
+  await square.click();
+  await expect(square).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("a 29.2% ROI")).toBeVisible();
+  await page.getByRole("button", { name: "Reset to baseline" }).click();
+  await expect(page.getByText("a 47.0% ROI")).toBeVisible();
+});
+
+test("filtering a long list does not make the page jump", async ({ page }) => {
+  await page.goto("/");
+  const search = page.getByRole("searchbox", { name: "Search" });
+  await search.click();
+  await page.getByRole("heading", { name: "All listings" }).evaluate((h) => h.scrollIntoView());
+  const before = await search.boundingBox();
+  await search.fill("dallas");
+  await expect(listed(page)).toHaveText("Showing 3 of 30 listings");
+  expect(Math.abs((await search.boundingBox())!.y - before!.y)).toBeLessThan(2);
+});
+
 test("editing an assumption re-ranks, rejects nonsense, and restores", async ({ page }) => {
   await page.goto("/assumptions");
   const selling = page.getByLabel("Selling costs");

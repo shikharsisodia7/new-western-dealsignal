@@ -7,11 +7,12 @@ import type { Settings } from "@/lib/settings";
 import { useDeals } from "./deal-provider";
 import { Segmented } from "./ui";
 
-export function StrategySwitch() {
+export function StrategySwitch({ dark }: { dark?: boolean }) {
   const { settings, updateSettings, filters, setFilters } = useDeals();
   return (
     <Segmented
       strong
+      dark={dark}
       label="Investment strategy"
       value={settings.strategy}
       options={[

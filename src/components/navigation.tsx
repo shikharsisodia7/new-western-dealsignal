@@ -4,6 +4,7 @@ import { Bookmark, Compass, PanelLeftClose, PanelLeftOpen, SlidersHorizontal, ty
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { rateText } from "@/lib/format";
 import { SIDEBAR_COOKIE } from "@/lib/sidebar";
 import { useDeals } from "./deal-provider";
 
@@ -50,9 +51,8 @@ const nameOf = (item: NavItem) => (item.count ? `${item.label} (${item.count})` 
 function Mark() {
   return (
     <svg aria-hidden viewBox="0 0 32 32" className="size-7 shrink-0">
-      <rect width="32" height="32" rx="7" fill="#0b6b4f" />
-      <path d="M8 21h7v3.5H8zM8 14.25h11v3.5H8z" fill="#8fcdb7" />
-      <path d="M8 7.5h16V11H8z" fill="#fff" />
+      <rect width="32" height="32" rx="8" fill="#5ee6b0" />
+      <path d="M7.5 18h4v7h-4zM14 13h4v12h-4zM20.5 7h4v18h-4z" fill="#0d1b2a" />
     </svg>
   );
 }
@@ -61,6 +61,7 @@ function Mark() {
 export function Sidebar({ startCollapsed }: { startCollapsed: boolean }) {
   const [collapsed, setCollapsed] = useState(startCollapsed);
   const items = useNavItems();
+  const { settings } = useDeals();
   const wide = collapsed ? "hidden" : "hidden lg:block";
   const Toggle = collapsed ? PanelLeftOpen : PanelLeftClose;
 
@@ -71,11 +72,11 @@ export function Sidebar({ startCollapsed }: { startCollapsed: boolean }) {
 
   return (
     <aside
-      className={`sticky top-0 hidden h-dvh w-16 shrink-0 flex-col border-r border-line px-3 py-4 transition-[width] duration-150 md:flex ${collapsed ? "" : "lg:w-56"}`}
+      className={`sticky top-0 hidden h-dvh w-16 shrink-0 flex-col bg-night px-3 py-5 text-white transition-[width] duration-150 md:flex ${collapsed ? "" : "lg:w-60"}`}
     >
       <Link href="/" aria-label="DealSignal home" className="flex h-10 items-center gap-2.5 rounded-md px-1.5">
         <Mark />
-        <span className={`text-base font-semibold tracking-tight ${wide}`}>DealSignal</span>
+        <span className={`text-lg font-semibold tracking-tight ${wide}`}>DealSignal</span>
       </Link>
 
       <nav aria-label="Main" className="mt-5 flex flex-col gap-1">
@@ -86,15 +87,17 @@ export function Sidebar({ startCollapsed }: { startCollapsed: boolean }) {
             aria-label={nameOf(item)}
             aria-current={item.current ? "page" : undefined}
             title={item.label}
-            className="group relative flex h-10 items-center gap-3 rounded-md px-2.5 text-sm font-medium text-muted transition-colors hover:bg-sunken hover:text-ink aria-[current=page]:bg-sunken aria-[current=page]:text-ink"
+            className="group relative flex h-10 items-center gap-3 rounded-md px-2.5 text-sm font-medium text-night-muted transition-colors hover:bg-night-raised hover:text-white aria-[current=page]:bg-night-raised aria-[current=page]:text-white"
           >
-            <item.icon aria-hidden className="size-[1.125rem] shrink-0 group-aria-[current=page]:text-accent" />
+            <item.icon aria-hidden className="size-[1.125rem] shrink-0 group-aria-[current=page]:text-mint" />
             <span className={wide}>{item.label}</span>
             {item.count !== undefined && item.count > 0 && (
               <>
-                <span className={`ml-auto text-xs ${wide}`}>{item.count}</span>
+                <span className={`ml-auto rounded-full bg-mint px-2 py-0.5 text-xs font-semibold text-night ${wide}`}>
+                  {item.count}
+                </span>
                 <span
-                  className={`absolute top-0.5 right-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-[0.625rem] font-semibold text-white ${collapsed ? "" : "lg:hidden"}`}
+                  className={`absolute top-0.5 right-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-mint px-1 text-[0.625rem] font-semibold text-night ${collapsed ? "" : "lg:hidden"}`}
                 >
                   {item.count}
                 </span>
@@ -104,13 +107,24 @@ export function Sidebar({ startCollapsed }: { startCollapsed: boolean }) {
         ))}
       </nav>
 
+      <dl className={`mt-auto mb-3 space-y-2 rounded-lg border border-night-line p-3 text-sm ${wide}`}>
+        <div className="flex justify-between">
+          <dt className="text-night-muted">Flip target</dt>
+          <dd className="font-medium">{rateText(settings.assumptions.targetFlipRoiPct)} ROI</dd>
+        </div>
+        <div className="flex justify-between">
+          <dt className="text-night-muted">Rental target</dt>
+          <dd className="font-medium">{rateText(settings.assumptions.targetYieldPct)} yield</dd>
+        </div>
+      </dl>
+
       <button
         type="button"
         aria-expanded={!collapsed}
         aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         onClick={toggle}
-        className="mt-auto hidden h-10 items-center gap-3 rounded-md px-2.5 text-sm text-muted transition-colors hover:bg-sunken hover:text-ink lg:flex"
+        className={`${collapsed ? "mt-auto" : ""} hidden h-10 items-center gap-3 rounded-md px-2.5 text-sm text-night-muted transition-colors hover:bg-night-raised hover:text-white lg:flex`}
       >
         <Toggle aria-hidden className="size-[1.125rem] shrink-0" />
         <span className={wide}>Collapse</span>
@@ -121,7 +135,7 @@ export function Sidebar({ startCollapsed }: { startCollapsed: boolean }) {
 
 export function MobileHeader() {
   return (
-    <header className="flex h-14 items-center border-b border-line px-4 md:hidden">
+    <header className="flex h-14 items-center bg-night px-4 text-white md:hidden">
       <Link href="/" aria-label="DealSignal home" className="flex items-center gap-2.5">
         <Mark />
         <span className="font-semibold tracking-tight">DealSignal</span>

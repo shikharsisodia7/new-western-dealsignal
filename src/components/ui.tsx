@@ -15,15 +15,16 @@ export function SaveButton({
   id: string;
   address: string;
   /** "icon" for dense rows, "primary" where saving is the main action. */
-  look?: "standard" | "icon" | "primary";
+  look?: "standard" | "icon" | "primary" | "night" | "mint";
 }) {
   const { shortlist, toggleSaved } = useDeals();
   const saved = shortlist.includes(id);
+  const dark = look === "night" || look === "mint";
   const state = saved
-    ? "border-accent bg-accent-soft text-accent-strong hover:bg-accent-soft"
-    : look === "primary"
-      ? "button-primary"
-      : "";
+    ? dark
+      ? "border-mint bg-night-raised text-mint hover:bg-night-line"
+      : "border-accent bg-accent-soft text-accent-strong hover:bg-accent-soft"
+    : { primary: "button-primary", night: "button-night", mint: "button-mint", standard: "", icon: "" }[look];
   return (
     <button
       type="button"
@@ -34,7 +35,7 @@ export function SaveButton({
       className={`button ${look === "icon" ? "w-11 px-0 md:w-9" : ""} ${state}`}
     >
       <Bookmark aria-hidden className="size-4" fill={saved ? "currentColor" : "none"} />
-      {look !== "icon" && (saved ? "Saved" : look === "primary" ? "Save to shortlist" : "Save")}
+      {look !== "icon" && (saved ? "Saved" : look === "primary" || look === "mint" ? "Save to shortlist" : "Save")}
     </button>
   );
 }
@@ -68,19 +69,26 @@ export function Segmented<T extends string>(props: {
   options: { value: T; label: string }[];
   onChange: (value: T) => void;
   strong?: boolean;
+  dark?: boolean;
 }) {
-  const on = props.strong
-    ? "aria-pressed:bg-accent aria-pressed:text-white"
-    : "aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-raised aria-pressed:ring-1 aria-pressed:ring-control";
+  const on = props.dark
+    ? "text-night-muted hover:text-white aria-pressed:bg-white aria-pressed:text-night"
+    : props.strong
+      ? "text-muted hover:text-ink aria-pressed:bg-night aria-pressed:text-white"
+      : "text-muted hover:text-ink aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-raised aria-pressed:ring-1 aria-pressed:ring-control";
   return (
-    <div role="group" aria-label={props.label} className="inline-flex self-start rounded-md bg-sunken p-1">
+    <div
+      role="group"
+      aria-label={props.label}
+      className={`inline-flex self-start rounded-lg p-1 ${props.dark ? "bg-night-raised" : "bg-sunken"}`}
+    >
       {props.options.map((o) => (
         <button
           key={o.value}
           type="button"
           aria-pressed={o.value === props.value}
           onClick={() => props.onChange(o.value)}
-          className={`h-9 rounded px-2.5 text-sm sm:px-3 font-medium whitespace-nowrap text-muted transition-colors hover:text-ink md:h-7 ${on} ${props.strong ? "md:h-8 md:px-4" : ""}`}
+          className={`h-9 rounded-md px-2.5 text-sm sm:px-3 font-medium whitespace-nowrap transition-colors md:h-8 ${on} ${props.strong ? "md:h-9 md:px-5" : ""}`}
         >
           {o.label}
         </button>
@@ -123,7 +131,7 @@ export function ReturnPill({ row }: { row: RankedListing }) {
   const tone = toneOf(row);
   const style = { gain: "bg-accent-soft text-accent-strong", loss: "text-loss", plain: "" }[tone];
   return (
-    <span className={`-mr-2 inline-block rounded px-2 py-0.5 font-semibold ${style}`}>
+    <span className={`-mr-2 inline-block rounded-md px-2 py-0.5 font-semibold ${style}`}>
       {percent(row.returnPct)}
       {tone === "gain" && <span className="sr-only"> (meets target)</span>}
     </span>

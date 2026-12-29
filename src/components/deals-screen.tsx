@@ -5,6 +5,7 @@ import { targetFor, TERMS } from "@/lib/labels";
 import { ScenarioNotice, StrategySwitch, ViewControls } from "./controls";
 import { useDeals } from "./deal-provider";
 import { DealTable } from "./deal-table";
+import { MarketMap } from "./market-map";
 import { MoneyKey } from "./money-bar";
 import { TopDeal } from "./top-deal";
 
@@ -14,11 +15,11 @@ export function DealsScreen() {
   const onTarget = available.filter((r) => r.meetsTarget).length;
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+    <div className="space-y-6">
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div>
           <h1 className="page-title">Look at these three first</h1>
-          <p className="mt-0.5 text-sm text-muted">
+          <p className="mt-1 text-muted">
             The best of {available.length} available listings. {onTarget} meet your {rateText(targetFor(settings))}{" "}
             {TERMS[settings.strategy].targetUnit} target.
           </p>
@@ -32,10 +33,10 @@ export function DealsScreen() {
       <div>
         <section
           aria-label="Top three"
-          className="panel grid divide-y divide-line shadow-raised md:grid-cols-3 md:divide-x md:divide-y-0"
+          className="grid gap-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]"
         >
-          {available.slice(0, 3).map((row) => (
-            <TopDeal key={row.listing.id} row={row} />
+          {available.slice(0, 3).map((row, i) => (
+            <TopDeal key={row.listing.id} row={row} lead={i === 0} />
           ))}
         </section>
         <div className="mt-3">
@@ -43,6 +44,7 @@ export function DealsScreen() {
         </div>
       </div>
 
+      <MarketMap />
       <DealTable />
     </div>
   );

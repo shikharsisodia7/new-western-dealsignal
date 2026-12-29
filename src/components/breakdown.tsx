@@ -219,7 +219,6 @@ export function Breakdown({ row, settings }: { row: RankedListing; settings: Set
         <thead className="sr-only">
           <tr>
             <th scope="col">Item</th>
-            <th scope="col">Share</th>
             <th scope="col">Origin</th>
             <th scope="col">Amount</th>
           </tr>
@@ -229,7 +228,7 @@ export function Breakdown({ row, settings }: { row: RankedListing; settings: Set
             <tr>
               <th
                 scope="rowgroup"
-                colSpan={4}
+                colSpan={3}
                 className="border-b border-line bg-paper px-5 py-2 text-left font-medium text-muted"
               >
                 {group.title}
@@ -240,7 +239,7 @@ export function Breakdown({ row, settings }: { row: RankedListing; settings: Set
               const weight = line.origin === "Result" ? "font-semibold" : "font-normal";
               return (
                 <tr key={line.label} className="border-b border-line last:border-0">
-                  <th scope="row" className={`w-full py-2.5 pr-3 pl-5 text-left md:w-[46%] ${weight}`}>
+                  <th scope="row" className={`w-full py-2.5 pr-3 pl-5 text-left ${weight}`}>
                     {line.label}
                     <span className="block font-normal text-muted">{line.how}</span>
                     {step && (
@@ -249,7 +248,6 @@ export function Breakdown({ row, settings }: { row: RankedListing; settings: Set
                       </span>
                     )}
                   </th>
-                  <td className="hidden w-[28%] md:table-cell">{step && <Bar step={step} steps={steps} />}</td>
                   <td className="hidden px-3 whitespace-nowrap text-muted sm:table-cell">{ORIGINS[line.origin]}</td>
                   <td
                     className={`py-2.5 pr-5 text-right align-top whitespace-nowrap md:align-middle ${weight} ${line.origin === "Result" && line.amount.startsWith("\u2212") ? "text-loss" : ""}`}

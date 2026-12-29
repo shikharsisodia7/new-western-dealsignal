@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 import { activeFilters, applyFilters, countActive, NO_FILTERS, type Filters } from "@/lib/filters";
 import { rankGap } from "@/lib/finance/explain";
 import { rankListings } from "@/lib/finance/rank";
+import { cashIn, spreadTrap, ticks } from "@/lib/market";
+import { sensitivity } from "@/lib/sensitivity";
 import { DEFAULT_SETTINGS, type Settings } from "@/lib/settings";
 import { tradeOffs } from "@/lib/trade-offs";
 import { place, waterfall } from "@/lib/waterfall";
-import { listings } from "./fixtures";
+import { byId, listings } from "./fixtures";
 
 const hold: Settings = { ...DEFAULT_SETTINGS, strategy: "hold" };
 const flips = rankListings(listings, DEFAULT_SETTINGS);
@@ -97,5 +99,44 @@ describe("waterfall", () => {
     const loss = place(steps.at(-1)!, steps);
     expect(loss.left).toBe(0);
     expect(loss.width).toBeGreaterThan(0);
+  });
+});
+
+describe("sensitivity grid", () => {
+  const cell = (rows: ReturnType<typeof sensitivity>, repairs: number, value: number) =>
+    rows.flat().find((c) => c.repairPct === repairs && c.valuePct === value)!;
+
+  it("matches the ranking for the same scenario, in both strategies", () => {
+    for (const [settings, key] of [
+      [DEFAULT_SETTINGS, "arvPct"],
+      [hold, "rentPct"],
+    ] as const) {
+      const found = cell(sensitivity(byId("P021"), settings), 20, -10);
+      const scenario = { ...settings.scenario, repairPct: 20, [key]: -10 };
+      const ranked = rankListings(listings, { ...settings, scenario }).find((r) => r.listing.id === "P021")!;
+      expect(found.result.returnPct).toBe(ranked.returnPct);
+      expect(found.scenario).toEqual(scenario);
+    }
+  });
+  it("shows the baseline whatever scenario is on, and never improves as estimates worsen", () => {
+    const shocked = { ...DEFAULT_SETTINGS, scenario: { ...DEFAULT_SETTINGS.scenario, repairPct: 50, arvPct: -20 } };
+    const rows = sensitivity(byId("P021"), shocked);
+    expect(cell(rows, 0, 0).result.returnPct).toBeCloseTo(46.97, 1);
+    for (const r of rows)
+      for (let i = 1; i < r.length; i++) expect(r[i].result.returnPct!).toBeLessThan(r[i - 1].result.returnPct!);
+  });
+});
+
+describe("market map", () => {
+  it("counts listings whose spread hides a loss", () => {
+    expect(spreadTrap(flips)).toEqual({ looksGood: 28, losesMoney: 6 });
+  });
+  it("uses the cash each strategy needs", () => {
+    expect(Math.round(cashIn(pick(flips, "P021")[0], "flip")!)).toBe(225358);
+    expect(cashIn(pick(rentals, "P010")[0], "hold")).toBe(302120);
+  });
+  it("puts round ticks inside the range", () => {
+    expect(ticks(-22, 55, 5)).toEqual([-20, 0, 20, 40]);
+    expect(ticks(90_000, 540_000, 5)).toEqual([100_000, 200_000, 300_000, 400_000, 500_000]);
   });
 });

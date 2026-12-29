@@ -10,21 +10,22 @@ import { checkListing } from "@/lib/quality";
 import type { Settings } from "@/lib/settings";
 import { Breakdown } from "./breakdown";
 import { ScenarioNotice, StrategySwitch } from "./controls";
+import { FullColumns } from "./column-chart";
 import { useDeals } from "./deal-provider";
+import { OfferRuler } from "./offer-ruler";
 import { StressTest } from "./stress-test";
-import { CheckList, Metric, SaveButton, toneOf } from "./ui";
+import { CheckList, SaveButton, toneOf } from "./ui";
 
 function verdict(row: RankedListing, s: Settings): { text: string; style: string } {
   const goal = `${rateText(targetFor(s))} ${TERMS[s.strategy].targetUnit} target`;
-  if (row.returnPct === null || row.dollars === null)
-    return { text: "Cannot be judged yet", style: "bg-caution-soft text-caution" };
+  if (row.returnPct === null || row.dollars === null) return { text: "Cannot be judged yet", style: "text-amber" };
   if (row.dollars < 0)
     return {
       text: s.strategy === "flip" ? "Loses money at asking price" : "Costs more than it earns",
-      style: "bg-loss-soft text-loss",
+      style: "text-coral",
     };
-  if (!row.meetsTarget) return { text: `Below your ${goal}`, style: "bg-caution-soft text-caution" };
-  return { text: `Meets your ${goal}`, style: "bg-accent-soft text-accent-strong" };
+  if (!row.meetsTarget) return { text: `Below your ${goal}`, style: "text-amber" };
+  return { text: `Meets your ${goal}`, style: "text-mint" };
 }
 
 export function PropertyScreen({ id }: { id: string }) {
@@ -50,87 +51,105 @@ export function PropertyScreen({ id }: { id: string }) {
     ["Source", l.source],
   ];
 
+  const extra =
+    settings.strategy === "flip" && row.flip.ok
+      ? {
+          label: "Break-even resale value",
+          value: money(row.flip.breakEvenArv),
+          note:
+            row.flip.arvCushionPct >= 0
+              ? `ARV can fall ${percent(row.flip.arvCushionPct, 0)}`
+              : `ARV must rise ${percent(-row.flip.arvCushionPct, 0)}`,
+        }
+      : settings.strategy === "hold" && row.rental.ok
+        ? {
+            label: "Break-even rent",
+            value: row.rental.breakEvenRent === null ? "None" : `${money(row.rental.breakEvenRent)}/mo`,
+            note: `Estimated ${money(row.rental.monthlyRent)}/mo`,
+          }
+        : null;
+  const tone = toneOf(row);
+
   return (
     <div className="space-y-5">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <Link
-            href="/"
-            className="-ml-1 inline-flex items-center gap-1.5 rounded px-1 py-1 text-sm text-muted hover:text-ink"
-          >
-            <ArrowLeft aria-hidden className="size-4" />
-            Back to deals
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link
+          href="/"
+          className="-ml-1 inline-flex items-center gap-1.5 rounded px-1 py-1 text-sm font-medium text-muted hover:text-ink"
+        >
+          <ArrowLeft aria-hidden className="size-4" />
+          Back to deals
+        </Link>
+        {shortlist.length >= 2 && (
+          <Link href="/shortlist" className="button">
+            <Columns3 aria-hidden className="size-4" />
+            Compare saved
           </Link>
-          <h1 className="page-title mt-1">{l.address}</h1>
-          <p className="mt-0.5 text-sm text-muted">
-            {l.city}, {l.state} {l.zip} · {describeFacts(l)}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <StrategySwitch />
-          <SaveButton id={l.id} address={l.address} look="primary" />
-          {shortlist.length >= 2 && (
-            <Link href="/shortlist" className="button">
-              <Columns3 aria-hidden className="size-4" />
-              Compare saved
-            </Link>
-          )}
-        </div>
+        )}
       </div>
 
-      <ScenarioNotice />
-
-      <section aria-label="Verdict" className="panel shadow-raised">
-        <div className="p-5">
-          <p className={`inline-block rounded px-2 py-0.5 text-sm font-semibold ${style}`}>{text}</p>
-          <p className="mt-2.5 max-w-prose leading-relaxed">{explainRank(ranked, id, settings)}</p>
+      <section aria-label="Verdict" className="night p-5 shadow-float md:p-8">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+          <div>
+            <h1 className="page-title md:text-4xl md:leading-11">{l.address}</h1>
+            <p className="mt-1 text-night-muted">
+              {l.city}, {l.state} {l.zip} · {describeFacts(l)}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <StrategySwitch dark />
+            <SaveButton id={l.id} address={l.address} look="mint" />
+          </div>
         </div>
-        {row.returnPct !== null && row.dollars !== null && row.maxOffer !== null && (
-          <dl className="grid grid-cols-2 border-t border-line lg:grid-cols-4 [&>div]:border-line [&>div]:p-5 [&>div:nth-child(even)]:border-l [&>div:nth-child(n+3)]:border-t lg:[&>div:nth-child(n+3)]:border-t-0 lg:[&>div:nth-child(3)]:border-l">
-            <Metric
-              label={terms.returnName}
-              value={percent(row.returnPct)}
-              tone={toneOf(row)}
-              note={`Target ${rateText(targetFor(settings))}`}
-            />
-            <Metric
-              label={terms.dollarsName}
-              value={money(row.dollars)}
-              tone={row.dollars < 0 ? "loss" : "plain"}
-              note={settings.strategy === "flip" ? "After every cost" : "Before any mortgage"}
-            />
-            <Metric
-              label={`Most you can pay for ${rateText(targetFor(settings))}`}
-              value={row.maxOffer > 0 ? money(row.maxOffer) : "No price works"}
-              note={l.listPrice !== null && `Asking ${money(l.listPrice)}`}
-            />
-            {settings.strategy === "flip" && row.flip.ok && (
-              <Metric
-                label="Break-even resale value"
-                value={money(row.flip.breakEvenArv)}
-                note={
-                  row.flip.arvCushionPct >= 0
-                    ? `ARV can fall ${percent(row.flip.arvCushionPct, 0)}`
-                    : `ARV must rise ${percent(-row.flip.arvCushionPct, 0)}`
-                }
-              />
-            )}
-            {settings.strategy === "hold" && row.rental.ok && (
-              <Metric
-                label="Break-even rent"
-                value={row.rental.breakEvenRent === null ? "None" : `${money(row.rental.breakEvenRent)}/mo`}
-                note={`Estimated ${money(row.rental.monthlyRent)}/mo`}
-              />
-            )}
-          </dl>
+
+        {row.returnPct !== null && row.dollars !== null && row.maxOffer !== null && l.listPrice !== null ? (
+          <div className="mt-8 grid gap-x-12 gap-y-8 lg:grid-cols-[auto_minmax(0,1fr)]">
+            <dl className="flex flex-wrap items-end gap-x-10 gap-y-5">
+              <div>
+                <dt className="text-sm text-night-muted">{terms.returnName}</dt>
+                <dd
+                  className={`text-7xl leading-none font-semibold tracking-[-0.045em] md:text-[5.5rem] ${{ gain: "text-mint", loss: "text-coral", plain: "" }[tone]}`}
+                >
+                  {percent(row.returnPct)}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-sm text-night-muted">{terms.dollarsName}</dt>
+                <dd className={`text-4xl font-semibold tracking-[-0.03em] ${tone === "loss" ? "text-coral" : ""}`}>
+                  {money(row.dollars)}
+                </dd>
+              </div>
+            </dl>
+            <OfferRuler asking={l.listPrice} max={row.maxOffer} target={targetFor(settings)} />
+            <div className="grid gap-x-12 gap-y-3 border-t border-night-line pt-5 lg:col-span-2 lg:grid-cols-[minmax(0,1fr)_auto]">
+              <div>
+                <p className={`font-semibold ${style}`}>{text}</p>
+                <p className="mt-1 max-w-prose text-night-muted">{explainRank(ranked, id, settings)}</p>
+              </div>
+              {extra && (
+                <dl className="lg:text-right">
+                  <dt className="text-sm text-night-muted">{extra.label}</dt>
+                  <dd className="text-xl font-semibold tracking-tight">{extra.value}</dd>
+                  <dd className="text-sm text-night-muted">{extra.note}</dd>
+                </dl>
+              )}
+            </div>
+          </div>
+        ) : (
+          <div className="mt-6 border-t border-night-line pt-5">
+            <p className={`font-semibold ${style}`}>{text}</p>
+            <p className="mt-1 max-w-prose text-night-muted">{explainRank(ranked, id, settings)}</p>
+          </div>
         )}
       </section>
 
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_19rem]">
+      <ScenarioNotice />
+
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]">
         {/* Below xl the aside dissolves, so warnings come first, then the math, then the rest. */}
         <aside aria-label="Risks and listing facts" className="contents xl:order-2 xl:grid xl:gap-5">
           {dataChecks.length > 0 && (
-            <section aria-labelledby="verify" className="rounded-lg border border-caution-line bg-caution-soft p-5">
+            <section aria-labelledby="verify" className="rounded-xl border border-caution-line bg-caution-soft p-5">
               <h2 id="verify" className="section-title mb-3">
                 Verify before you act
               </h2>
@@ -169,6 +188,9 @@ export function PropertyScreen({ id }: { id: string }) {
               <h2 id="money" className="section-title px-5 py-4">
                 {settings.strategy === "flip" ? "Where the resale value goes" : "Where the rent goes"}
               </h2>
+              <div className="hidden px-5 pt-1 pb-6 md:block">
+                <FullColumns row={row} strategy={settings.strategy} />
+              </div>
               <Breakdown row={row} settings={settings} />
             </section>
             <StressTest id={id} />

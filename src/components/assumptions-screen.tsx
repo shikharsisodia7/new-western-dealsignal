@@ -13,7 +13,9 @@ import {
 import { impactOf } from "@/lib/finance/impact";
 import type { Strategy } from "@/lib/settings";
 import { ScenarioNotice } from "./controls";
+import { percent } from "@/lib/format";
 import { useDeals } from "./deal-provider";
+import { toneOf } from "./ui";
 import { Formulas } from "./formulas";
 
 const SOURCES = {
@@ -244,7 +246,7 @@ function Section(props: { id: string; title: string; intro: string; children: Re
 }
 
 export function AssumptionsScreen() {
-  const { listings, settings, updateSettings } = useDeals();
+  const { listings, ranked, settings, updateSettings } = useDeals();
   const a = settings.assumptions;
   const changed = JSON.stringify(a) !== JSON.stringify(DEFAULT_ASSUMPTIONS);
 
@@ -290,7 +292,7 @@ export function AssumptionsScreen() {
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
           <h1 className="page-title">Assumptions</h1>
-          <p className="mt-0.5 max-w-prose text-sm text-muted">
+          <p className="mt-1 max-w-prose text-muted">
             Every modeled number starts here. Change one and all listings are recalculated and ranked again.
           </p>
         </div>
@@ -300,6 +302,26 @@ export function AssumptionsScreen() {
         </button>
       </div>
       <ScenarioNotice />
+      <section
+        aria-label="Top three with these assumptions"
+        className="night z-10 px-5 py-4 shadow-float md:sticky md:top-4 md:flex md:items-center md:gap-8"
+      >
+        <p className="mb-2 text-sm text-night-muted md:mb-0 md:w-28">Your top three with these numbers</p>
+        <ol className="grid flex-1 gap-x-6 gap-y-1 md:grid-cols-3">
+          {ranked
+            .filter((r) => r.rank !== null && r.rank <= 3 && r.returnPct !== null)
+            .map((r) => (
+              <li key={r.listing.id} className="flex items-baseline justify-between gap-3 md:block">
+                <span className="text-sm">{r.listing.address}</span>
+                <span
+                  className={`block text-xl font-semibold tracking-tight ${{ gain: "text-mint", loss: "text-coral", plain: "" }[toneOf(r)]}`}
+                >
+                  {percent(r.returnPct!)}
+                </span>
+              </li>
+            ))}
+        </ol>
+      </section>
 
       <Section
         id="targets"

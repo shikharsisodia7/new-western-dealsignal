@@ -62,9 +62,9 @@ function RelativeBar({ value, values }: { value: number; values: (number | null)
   const largest = Math.max(...values.map((v) => v ?? 0));
   if (largest <= 0) return null;
   return (
-    <span aria-hidden className="mt-1.5 ml-auto block h-1 w-full max-w-36 rounded-xs bg-sunken">
+    <span aria-hidden className="mt-2 ml-auto block h-1.5 w-full max-w-48 rounded-full bg-sunken">
       <span
-        className="ml-auto block h-full rounded-xs bg-bar-repairs"
+        className="ml-auto block h-full rounded-full bg-bar-repairs"
         style={{ width: `${(Math.max(value, 0) / largest) * 100}%` }}
       />
     </span>
@@ -92,7 +92,7 @@ function GroupTitle({ title, span }: { title: string; span: number }) {
         role="rowheader"
         scope="rowgroup"
         colSpan={span}
-        className="block px-3 py-2 text-left font-medium text-muted md:table-cell md:border-t md:border-line"
+        className="block px-3 py-2.5 text-left font-semibold text-ink md:table-cell md:border-t md:border-line"
       >
         {title}
       </th>
