@@ -1,0 +1,42 @@
+# AI Log
+
+## Tools I used
+
+- **ChatGPT:** helped prepare my first detailed prompt.
+- **Claude Code (Opus 5.6):** research, planning, code, tests, deployment and first drafts of these documents. It also ran separate agents to read sources and to review the finished code without seeing the earlier reasoning.
+
+## Three prompts that mattered
+
+1. **The opening brief.** I set the user, both strategies, the formulas to keep apart, and a rule to verify everything. Claude read the challenge and tested ranking ideas on the data before proposing a design for my approval.
+2. **"Validate financial assumptions against credible sources rather than adjusting expenses simply to reach a predetermined percentage."** Claude had offered to raise its expense rates because they looked low. This made it source each line, which led to county tax rates and state insurance costs.
+3. **A review prompt Claude wrote for a separate agent.** It asked for a hostile review of the finance, logic, security and tests, with proof for each finding. It found the most serious problems below.
+
+## Where the AI was wrong
+
+- **Weak tests.** All 84 unit tests passed, but the reviewer broke the code 15 ways and they caught 1. Fixing the holding period at 6 months went unnoticed, because the tests only used the default. We added hand-worked cases with every input changed. They caught 19 of a second set of 20 breaks, and one more test caught the last.
+- **Misleading results.** A 20% ROI filter became a 20% yield filter after switching strategy and hid every rental. A property showing "7.0%" was marked below a 7% target. The comparison marked the smaller of two losses as "best". The reviewer found all three.
+- **A risky test.** The integration tests delete all sessions. Pointed at the live database, they would have erased real shortlists. Claude noticed and made them refuse any database that is not local.
+- **An unsupported number.** Claude first told me 8 listings had a positive spread but lost money. With sourced costs it is 6.
+
+## How I verified the work
+
+- One property was worked out by hand before the code was written. See the [methodology](docs/financial-methodology.md).
+- A Python script recomputes the results from the CSV with exact fractions: 7,696 checks, no mismatches. AI wrote it too, so it catches slips better than shared misunderstandings.
+- 114 unit, 19 integration and 31 browser tests pass. The browser tests also ran on the live site.
+- Edge cases included missing and zero values, a database outage, a forged cookie and requests from another site.
+
+## What I did without AI
+
+> **Shikhar: confirm or rewrite this section before submitting. Only you know what is true here.**
+
+The session record shows these decisions came in my messages:
+- Ranking flips by ROI for capital efficiency, with net profit prominent and sortable
+- Requiring sourced assumptions, all of them editable
+- Flagging suspicious listings and keeping them in the list
+
+_Add: anything you checked by hand, wrote or tested yourself, and what you would not trust AI to do on a team._
+
+## Full history
+
+- Claude Code: [docs/ai-transcript.md](docs/ai-transcript.md), exported from the session log with private details removed
+- ChatGPT: _add share link_

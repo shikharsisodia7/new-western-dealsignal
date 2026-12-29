@@ -1,0 +1,36 @@
+# QA report
+
+Results from 29 December 2026.
+
+| Check | Local | CI | Live site |
+|---|---|---|---|
+| Types, lint, formatting | Pass | Pass | |
+| Unit tests | 114 passed | Pass | |
+| Independent finance check | 7,696 checks, 0 mismatches | Pass | |
+| Integration tests | 19 passed | Pass | Not run: they refuse a hosted database |
+| Browser tests, desktop and phone | 31 passed, 1 skipped | Pass | 31 passed, 1 skipped |
+
+The skipped test checks keyboard use and runs on desktop only.
+
+## Checked by hand or script
+
+| Check | Result |
+|---|---|
+| Saved two listings, deployed a new version, reloaded | Both still saved. A different visitor saw an empty shortlist |
+| Signed-out access to every page | 200, no login wall |
+| Unknown listing address | 404 |
+| Save request from another site | 403 |
+| Database stopped while the app ran | Clear error page with no technical details. "Try again" worked once it was back |
+| Secrets in Git history (gitleaks) | None found |
+| Error logs on the live site | None in the 30 minutes checked |
+| Screenshots at 1280, 820 and 375 pixels | No sideways scrolling, browser errors or failed requests |
+| 20 deliberate code breaks | All caught by unit tests, after one test was added |
+
+Accessibility was scanned with axe against WCAG 2.2 AA on every screen, with no violations.
+
+## Not covered
+
+- Screen readers used by a person. Automated scans find only some problems.
+- Safari and Firefox. Tests ran in Chromium, including the phone layout.
+- Load testing.
+- A real phone.

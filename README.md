@@ -1,36 +1,104 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# DealSignal
 
-## Getting Started
+DealSignal helps a real estate investor pick the 3 listings worth a closer look from the 40 she gets each week, and shows the math behind every number.
 
-First, run the development server:
+**Live URL:** https://new-western-dealsignal.vercel.app (no login)
+**Track:** 1, Investor Marketplace
+**Video walkthrough:** _to be added_
+
+![Ranked deals with the top three first](docs/images/deals.png)
+
+## The problem
+
+Maya flips some houses and rents others. She has 10 minutes to choose 3 from about 40 listings, and her spreadsheet buries the numbers that matter.
+
+The obvious shortcut misleads her. 28 of the 30 sample listings show a positive spread between resale value and price plus repairs. Six of those lose money once buying, holding and selling costs are counted.
+
+## What I built
+
+Try it in this order:
+
+1. **Deals.** The best three listings come first, with ROI, net profit, and warnings about data that looks wrong. Switch between **Fix and flip** and **Buy and hold**: the measures and the order both change.
+2. **What if.** Press **Both** to raise repairs 20% and cut resale value 10%. Every listing is recalculated and ranked again.
+3. **See the math.** One page per property: a verdict, the most Maya can pay, every cost with its formula, and a stress test.
+4. **Save** two or three, then open **Shortlist** to compare them side by side. It is still there after a refresh.
+5. **Assumptions.** Change any rate. Each one shows its source and how much it moves returns.
+
+| Property | Comparison | Phone |
+|---|---|---|
+| ![Property analysis](docs/images/property.png) | ![Side by side comparison](docs/images/compare.png) | ![Phone layout](docs/images/mobile.png) |
+
+## Key decisions
+
+Full reasoning is in the [decision log](DECISION_LOG.md). The top three:
+
+1. **Rank by one visible return, not a composite score.** Flips use ROI and rentals use yield on cost. Net profit sits beside ROI and can be used to rank instead.
+2. **Flag suspicious data, never hide it.** The top flip is marked "New" after 87 days. Maya sees the warning and decides.
+3. **Build costs line by line from sources.** A flat expense percentage makes every rental rank the same way no matter what she assumes.
+
+## How the numbers work
+
+| Strategy | Ranked by | Formula |
+|---|---|---|
+| Fix and flip | ROI | (ARV − total invested − selling costs) ÷ total invested |
+| Buy and hold | Yield on cost | (effective rent − operating expenses) ÷ total acquisition cost |
+
+ARV is the estimated value after repairs. Defaults include 2% to buy, 6 months to hold, 8% to sell, 8% vacancy, 10% management and local tax and insurance rates. [Financial methodology](docs/financial-methodology.md) has every formula, source, a worked example and the known weaknesses.
+
+## Architecture
+
+- **App:** Next.js 16, React 19, strict TypeScript, Tailwind CSS
+- **Database:** Neon Postgres through Drizzle ORM. It stores listings, shortlists and settings
+- **Hosting:** Vercel, deployed on every push to `main`
+- **Sessions:** an anonymous cookie, created on the first save. Only its hash is stored
+
+Return calculations are pure functions that run the same way in the browser and on the server. [Architecture](docs/architecture.md) has the diagram and security notes.
+
+**Hosting cost at this scale:** $0 extra a month. The database is on Neon's free plan. The app runs in a Vercel team I already pay for, and would fit Vercel's free plan for personal use.
+
+## Running locally
+
+You need Node 22 or newer, and Docker.
 
 ```bash
+git clone https://github.com/shikharsisodia7/new-western-dealsignal.git
+cd new-western-dealsignal
+npm install
+cp .env.example .env.local
+docker compose up -d --wait
+npm run db:setup
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Variable | Needed | Purpose |
+|---|---|---|
+| `DATABASE_URL` | Yes | Postgres connection. The example value matches the Docker database |
+| `DATABASE_URL_UNPOOLED` | No | Direct connection for migrations on hosted Postgres |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+`npm run db:setup` applies migrations and loads the 30 synthetic listings. It is safe to run again.
 
-## Learn More
+## Tests
 
-To learn more about Next.js, take a look at the following resources:
+| Command | Covers |
+|---|---|
+| `npm test` | Return formulas, ranking, ties, filters, data checks, bad input (114 tests) |
+| `npm run verify:finance` | Recomputes results in Python with exact fractions (7,696 checks, needs Python 3) |
+| `npm run test:integration` | API and database: persistence, visitor isolation, rejected requests (19 tests) |
+| `npm run test:e2e` | Core flow, accessibility and layout in desktop and phone browsers (31 tests) |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Before the browser tests, run `npx playwright install chromium` once and `npm run build`. The [QA report](docs/qa-report.md) has results and what is not covered.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## AI usage
 
-## Deploy on Vercel
+Claude Code wrote the code and documents under my direction. See the [AI log](AI_LOG.md) and the [full interaction history](docs/ai-transcript.md).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Known limitations
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Flips are modeled as cash purchases. A loan would lower profit.
+- County tax rates are for owner-occupiers. Investors often pay more.
+- Rental yield leaves out rent lost and holding costs paid during the renovation.
+- A shortlist belongs to one browser. Clearing cookies loses it.
+- There is no limit on how fast someone can create sessions.
+- There is no screen for adding listings. New ones go through the seed file, and a new city needs a tax rate in the code.
