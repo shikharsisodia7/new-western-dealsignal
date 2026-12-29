@@ -21,8 +21,8 @@ export function DealsScreen() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">Look at these three first</h1>
           <p className="mt-1 text-muted">
-            {available.length} available. {onTarget} meet your {rateText(targetFor(settings))} {terms.targetUnit}{" "}
-            target. {shortlist.length > 0 && `${shortlist.length} saved.`}
+            The best of all {available.length} available listings. {onTarget} meet your {rateText(targetFor(settings))}{" "}
+            {terms.targetUnit} target. {shortlist.length > 0 && `${shortlist.length} saved.`}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">

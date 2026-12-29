@@ -21,7 +21,12 @@ export function rateText(n: number): string {
   return `${Number(n.toFixed(4))}%`;
 }
 
+/** A percentage rounded to the one decimal that people see, for comparing with a target. */
+export function asShown(n: number): number {
+  return Number(n.toFixed(1));
+}
+
 /** Difference between two percentages as displayed, so "47.0% to 43.5%" always reads as 3.5. */
 export function shownDifference(a: number, b: number): number {
-  return Number((Number(a.toFixed(1)) - Number(b.toFixed(1))).toFixed(1));
+  return asShown(asShown(a) - asShown(b));
 }

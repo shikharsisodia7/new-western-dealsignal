@@ -15,6 +15,10 @@ export const TAX_CITIES = [
 
 export const INSURANCE_STATES = ["GA", "IN", "MO", "TN", "TX"] as const;
 
+/** Limits for each local tax and insurance rate, in percent. */
+export const LOCAL_RATE_RANGE = { min: 0, max: 10 };
+const localRate = pct(LOCAL_RATE_RANGE.min, LOCAL_RATE_RANGE.max);
+
 export const assumptionsSchema = z.strictObject({
   buyingPct: pct(0, 15),
   holdingMonths: z.number().min(0).max(36),
@@ -24,8 +28,8 @@ export const assumptionsSchema = z.strictObject({
   managementPct: pct(0, 40),
   maintenancePct: pct(0, 10),
   insuranceUpliftPct: pct(0, 200),
-  taxPctByCity: z.record(z.enum(TAX_CITIES), pct(0, 10)),
-  insurancePctByState: z.record(z.enum(INSURANCE_STATES), pct(0, 10)),
+  taxPctByCity: z.record(z.enum(TAX_CITIES), localRate),
+  insurancePctByState: z.record(z.enum(INSURANCE_STATES), localRate),
   targetFlipRoiPct: pct(0, 200),
   targetYieldPct: pct(1, 50),
 });

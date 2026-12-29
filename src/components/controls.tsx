@@ -1,13 +1,14 @@
 "use client";
 
 import { isBaseline, NO_SCENARIO, type Scenario } from "@/lib/finance/assumptions";
+import { forStrategyChange } from "@/lib/filters";
 import { describeScenario, PRESETS, TERMS } from "@/lib/labels";
 import type { Settings } from "@/lib/settings";
 import { useDeals } from "./deal-provider";
 import { Segmented } from "./ui";
 
 export function StrategySwitch() {
-  const { settings, updateSettings } = useDeals();
+  const { settings, updateSettings, filters, setFilters } = useDeals();
   return (
     <Segmented
       label="Investment strategy"
@@ -16,10 +17,11 @@ export function StrategySwitch() {
         { value: "flip", label: TERMS.flip.name },
         { value: "hold", label: TERMS.hold.name },
       ]}
-      // Repairs matter to both strategies. ARV, rent and vacancy shocks do not carry over.
-      onChange={(strategy) =>
-        updateSettings({ strategy, scenario: { ...NO_SCENARIO, repairPct: settings.scenario.repairPct } })
-      }
+      onChange={(strategy) => {
+        // Repairs matter to both strategies. ARV, rent and vacancy shocks do not carry over.
+        updateSettings({ strategy, scenario: { ...NO_SCENARIO, repairPct: settings.scenario.repairPct } });
+        if (strategy !== settings.strategy) setFilters(forStrategyChange(filters));
+      }}
     />
   );
 }

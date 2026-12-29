@@ -64,7 +64,7 @@ function rentalLines(row: RankedListing, s: Settings): Line[] {
   return [
     {
       label: "Scheduled rent",
-      how: `${money(r.monthlyRent)} a month for 12 months`,
+      how: `${money(r.monthlyRent)} a month for 12 months${s.scenario.rentPct ? `, after a ${percent(s.scenario.rentPct, 0)} change in this scenario` : ""}`,
       amount: money(r.scheduledRent),
       origin: "Listing",
     },
@@ -75,6 +75,12 @@ function rentalLines(row: RankedListing, s: Settings): Line[] {
       origin: "Modeled",
     },
     { label: "Effective rent", how: "Scheduled rent less vacancy", amount: money(r.effectiveRent), origin: "Result" },
+    {
+      label: "After-repair value (ARV)",
+      how: "Listing estimate. Not income: tax, insurance and maintenance are based on it",
+      amount: money(listing.arvEstimate ?? 0),
+      origin: "Listing",
+    },
     {
       label: "Management",
       how: `${a.managementPct}% of effective rent`,

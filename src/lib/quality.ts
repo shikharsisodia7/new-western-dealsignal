@@ -113,7 +113,7 @@ export function checkListing(l: Listing, market: MarketContext): Check[] {
     }
   }
 
-  if (l.daysListed !== null && l.daysListed >= T.staleDays) {
+  if (l.status !== "Pending" && l.daysListed !== null && l.daysListed >= T.staleDays) {
     add(
       "deal",
       "stale",

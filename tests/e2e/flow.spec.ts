@@ -83,6 +83,16 @@ test("filters narrow the list, explain an empty result, and reset", async ({ pag
   await expect(listed(page)).toHaveText("Showing 30 of 30 listings");
 });
 
+test("a return limit does not carry over to the other strategy", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Lowest ROI (%)").fill("20");
+  await expect(listed(page)).toHaveText("Showing 11 of 30 listings");
+  await page.getByRole("button", { name: "Buy and hold" }).click();
+  await expect(listed(page)).toHaveText("Showing 30 of 30 listings");
+  await page.getByLabel("Highest price").fill("cheap");
+  await expect(page.getByText("Enter a number", { exact: true })).toBeVisible();
+});
+
 test("a scenario changes results everywhere and can be undone", async ({ page }) => {
   await page.goto("/property/P021");
   await expect(page.getByText("47.0% ROI")).toBeVisible();
@@ -98,8 +108,10 @@ test("a scenario changes results everywhere and can be undone", async ({ page })
 test("editing an assumption re-ranks, rejects nonsense, and restores", async ({ page }) => {
   await page.goto("/assumptions");
   const selling = page.getByLabel("Selling costs");
-  await selling.fill("abc");
-  await expect(page.getByText(/last valid value is still in use/)).toBeVisible();
+  await selling.fill("200");
+  await selling.blur();
+  await expect(page.getByText("Enter a number from 0 to 25. Still using 8.")).toBeVisible();
+  await expect(selling).toHaveValue("8");
   await selling.fill("20");
   await selling.blur();
   await page.getByRole("link", { name: "Deals", exact: true }).click();

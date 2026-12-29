@@ -9,7 +9,9 @@ export async function getListings(): Promise<Listing[]> {
   return db().select().from(properties).orderBy(asc(properties.id));
 }
 
+/** IDs reach this from URLs, so odd text (including bytes Postgres rejects) is simply "not found". */
 export async function listingExists(id: string): Promise<boolean> {
+  if (!/^[\w-]{1,40}$/.test(id)) return false;
   const rows = await db().select({ id: properties.id }).from(properties).where(eq(properties.id, id)).limit(1);
   return rows.length > 0;
 }

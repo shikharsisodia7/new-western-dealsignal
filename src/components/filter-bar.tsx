@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { countActive, NO_FILTERS, type Filters, type SortKey } from "@/lib/filters";
+import { countActive, isUnreadable, NO_FILTERS, type Filters, type SortKey } from "@/lib/filters";
 import { TERMS } from "@/lib/labels";
 import { useDeals } from "./deal-provider";
 
@@ -34,8 +34,10 @@ export function FilterBar({ shown }: { shown: number }) {
         inputMode="decimal"
         placeholder={placeholder}
         value={filters[key]}
+        aria-invalid={isUnreadable(filters[key])}
         onChange={(e) => set({ [key]: e.target.value })}
       />
+      {isUnreadable(filters[key]) && <span className="mt-1 block text-loss">Enter a number</span>}
     </Labeled>
   );
 

@@ -5,6 +5,7 @@ import {
   assumptionsSchema,
   DEFAULT_ASSUMPTIONS,
   INSURANCE_STATES,
+  LOCAL_RATE_RANGE,
   TAX_CITIES,
   type Assumptions,
 } from "@/lib/finance/assumptions";
@@ -140,46 +141,61 @@ const UPLIFT_FIELD: FieldSpec = {
   source: SOURCES.landlord,
 };
 
-function NumberField(props: {
+interface NumberFieldProps {
   label: string;
   unit: string;
   value: number;
-  isValid: (n: number) => boolean;
+  range: { min: number | null; max: number | null };
   onCommit: (n: number) => void;
   children?: ReactNode;
-}) {
+}
+
+/** Saves only when the visitor leaves the field or presses Enter, so half-typed numbers never count. */
+function NumberField({ label, unit, value, range, onCommit, children }: NumberFieldProps) {
   const id = useId();
   const [draft, setDraft] = useState<string | null>(null);
-  const text = draft ?? String(props.value);
-  const accepts = (t: string) => t.trim() !== "" && props.isValid(Number(t));
-  const invalid = !accepts(text);
+  const [rejected, setRejected] = useState<string | null>(null);
+  const min = range.min ?? 0;
+  const max = range.max ?? Number.MAX_SAFE_INTEGER;
+
+  const finish = () => {
+    if (draft === null) return;
+    const n = Number(draft);
+    const accepted = draft.trim() !== "" && n >= min && n <= max;
+    if (accepted && n !== value) onCommit(n);
+    setRejected(accepted ? null : draft);
+    setDraft(null);
+  };
 
   return (
     <div>
       <label htmlFor={id} className="font-medium">
-        {props.label}
+        {label}
       </label>
       <div className="mt-1 flex items-center gap-2">
         <input
           id={id}
           className="field max-w-24 aria-invalid:border-loss"
           inputMode="decimal"
-          value={text}
-          aria-invalid={invalid}
+          value={draft ?? String(value)}
+          aria-invalid={rejected !== null}
           aria-describedby={`${id}-help`}
           onChange={(e) => {
             setDraft(e.target.value);
-            if (accepts(e.target.value)) props.onCommit(Number(e.target.value));
+            setRejected(null);
           }}
-          onBlur={() => setDraft(null)}
+          onBlur={finish}
+          onKeyDown={(e) => e.key === "Enter" && finish()}
         />
-        <span className="text-sm text-muted">{props.unit}</span>
+        <span className="text-sm text-muted">{unit}</span>
       </div>
       <div id={`${id}-help`} className="mt-1.5 text-sm text-muted">
-        {invalid && (
-          <p className="text-loss">Enter a number in a realistic range. The last valid value is still in use.</p>
+        {rejected !== null && (
+          <p role="alert" className="text-loss">
+            Enter a number from {min} to {max}. Still using {value}.
+          </p>
         )}
-        {props.children}
+        {children}
       </div>
     </div>
   );
@@ -192,6 +208,11 @@ function SourceLink({ source }: { source: { name: string; url: string } }) {
     </a>
   );
 }
+
+const rangeOf = (key: NumberKey) => {
+  const { minValue: min, maxValue: max } = assumptionsSchema.shape[key];
+  return { min, max };
+};
 
 const points = (n: number) => `${n < 0 ? "lowers" : "raises"} the typical`;
 
@@ -213,7 +234,6 @@ export function AssumptionsScreen() {
   const changed = JSON.stringify(a) !== JSON.stringify(DEFAULT_ASSUMPTIONS);
 
   const commit = (next: Assumptions) => updateSettings({ assumptions: next });
-  const valid = (next: Assumptions) => assumptionsSchema.safeParse(next).success;
 
   const field = (f: FieldSpec, strategies: Strategy[]) => (
     <NumberField
@@ -221,7 +241,7 @@ export function AssumptionsScreen() {
       label={f.label}
       unit={f.unit}
       value={a[f.key]}
-      isValid={(n) => valid({ ...a, [f.key]: n })}
+      range={rangeOf(f.key)}
       onCommit={(n) => commit({ ...a, [f.key]: n })}
     >
       {strategies.map((s) => (
@@ -243,7 +263,7 @@ export function AssumptionsScreen() {
       label={label}
       unit="%"
       value={a[key]}
-      isValid={(n) => valid({ ...a, [key]: n })}
+      range={rangeOf(key)}
       onCommit={(n) => commit({ ...a, [key]: n })}
     >
       <p>{why}</p>
@@ -321,7 +341,7 @@ export function AssumptionsScreen() {
                 label={city}
                 unit="%"
                 value={a.taxPctByCity[city]}
-                isValid={(n) => valid(next(n))}
+                range={LOCAL_RATE_RANGE}
                 onCommit={(n) => commit(next(n))}
               />
             );
@@ -341,7 +361,7 @@ export function AssumptionsScreen() {
                 label={state}
                 unit="%"
                 value={a.insurancePctByState[state]}
-                isValid={(n) => valid(next(n))}
+                range={LOCAL_RATE_RANGE}
                 onCommit={(n) => commit(next(n))}
               />
             );

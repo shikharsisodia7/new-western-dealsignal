@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { bestOf } from "@/lib/best-of";
 import type { FlipAnalysis } from "@/lib/finance/flip";
 import type { RankedListing } from "@/lib/finance/rank";
 import type { RentalAnalysis } from "@/lib/finance/rental";
@@ -47,14 +48,6 @@ const GROUPS: { title: string; measures: Measure[] }[] = [
     ],
   },
 ];
-
-/** The winning value, or null when there is no single winner. */
-function bestOf(values: (number | null)[], better: Measure["better"]): number | null {
-  const known = values.filter((v) => v !== null);
-  if (!better || known.length < 2) return null;
-  const best = better === "high" ? Math.max(...known) : Math.min(...known);
-  return known.filter((v) => v === best).length === 1 ? best : null;
-}
 
 const ROW = "grid border-t border-line first:border-t-0 md:table-row";
 
@@ -173,7 +166,7 @@ export function CompareTable({ rows }: { rows: RankedListing[] }) {
           ))}
         </tbody>
       </table>
-      <p className="mt-2 text-sm text-muted">Green marks the strongest value in each row.</p>
+      <p className="mt-2 text-sm text-muted">Green marks the strongest value in each row. Losses are never marked.</p>
     </section>
   );
 }

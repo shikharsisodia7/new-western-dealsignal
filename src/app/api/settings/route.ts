@@ -8,6 +8,7 @@ const MAX_BYTES = 4_000;
 
 export async function PUT(request: Request) {
   return handleWrite(request, async () => {
+    if (Number(request.headers.get("content-length")) > MAX_BYTES) return fail(413, "Settings are too large.");
     const text = await request.text();
     if (text.length > MAX_BYTES) return fail(413, "Settings are too large.");
 

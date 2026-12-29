@@ -1,3 +1,4 @@
+import { asShown } from "./format";
 import type { Settings } from "./settings";
 import { compareDeals, type RankedListing } from "./finance/rank";
 
@@ -33,13 +34,35 @@ export const NO_FILTERS: Filters = {
   sort: "rank",
 };
 
-export function countActive(f: Filters): number {
-  return (Object.keys(f) as (keyof Filters)[]).filter((k) => k !== "sort" && f[k] !== NO_FILTERS[k]).length;
+const NUMBER_FIELDS = ["minPrice", "maxPrice", "minBeds", "minDollars", "minReturn", "maxDays"] as const;
+
+const tidy = (text: string) =>
+  text
+    .replace(/[$,%\s]/g, "")
+    .replace("\u2212", "-")
+    .toLowerCase();
+
+/** Reads "$150,000", "150k" or "1.2m". Null when empty, half-typed or not a number. */
+function limit(text: string): number | null {
+  const match = /^(-?\d*\.?\d+)\.?([km]?)$/.exec(tidy(text));
+  if (!match) return null;
+  return Number(match[1]) * { "": 1, k: 1_000, m: 1_000_000 }[match[2] as "" | "k" | "m"];
 }
 
-function limit(text: string): number | null {
-  const n = Number(text.replace(/[$,%\s]/g, ""));
-  return text.trim() === "" || !Number.isFinite(n) ? null : n;
+/** True for text that is not a number and is not on its way to being one, such as "cheap". */
+export function isUnreadable(text: string): boolean {
+  return limit(text) === null && !["", "-", ".", "-."].includes(tidy(text));
+}
+
+export function countActive(f: Filters): number {
+  const numbers = NUMBER_FIELDS.filter((k) => limit(f[k]) !== null).length;
+  const choices = [f.place, f.propertyType, f.status].filter((v) => v !== "").length;
+  return numbers + choices + Number(f.targetOnly);
+}
+
+/** A 20% ROI floor is not a 20% yield floor, so limits tied to one strategy are dropped. */
+export function forStrategyChange(f: Filters): Filters {
+  return { ...f, minReturn: "", minDollars: "" };
 }
 
 /** A listing whose value is unknown cannot satisfy a limit, so it is filtered out. */
@@ -50,14 +73,7 @@ const nullsLast = (a: number | null, b: number | null, direction: 1 | -1) =>
   a === null || b === null ? Number(a === null) - Number(b === null) : (a - b) * direction;
 
 export function applyFilters(rows: RankedListing[], f: Filters, rankBy: Settings["rankBy"]): RankedListing[] {
-  const [minPrice, maxPrice, minBeds, minDollars, minReturn, maxDays] = [
-    f.minPrice,
-    f.maxPrice,
-    f.minBeds,
-    f.minDollars,
-    f.minReturn,
-    f.maxDays,
-  ].map(limit);
+  const [minPrice, maxPrice, minBeds, minDollars, minReturn, maxDays] = NUMBER_FIELDS.map((k) => limit(f[k]));
 
   const kept = rows.filter(({ listing: l, ...r }) => {
     const inPlace = f.place === "" || f.place === l.state || f.place === `${l.city}, ${l.state}`;
@@ -70,7 +86,7 @@ export function applyFilters(rows: RankedListing[], f: Filters, rankBy: Settings
       atMost(l.listPrice, maxPrice) &&
       atLeast(l.beds, minBeds) &&
       atLeast(r.dollars, minDollars) &&
-      atLeast(r.returnPct, minReturn) &&
+      atLeast(r.returnPct === null ? null : asShown(r.returnPct), minReturn) &&
       atMost(l.daysListed, maxDays)
     );
   });

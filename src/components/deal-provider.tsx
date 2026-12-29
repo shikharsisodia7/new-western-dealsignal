@@ -5,6 +5,7 @@ import { rankListings, type RankedListing } from "@/lib/finance/rank";
 import { NO_FILTERS, type Filters } from "@/lib/filters";
 import { marketContext, type MarketContext } from "@/lib/quality";
 import type { Settings } from "@/lib/settings";
+import { createWriteQueue } from "@/lib/write-queue";
 import type { Listing } from "@/lib/types";
 
 interface DealState {
@@ -30,15 +31,19 @@ export function useDeals(): DealState {
 
 const SETTINGS_DELAY_MS = 400;
 
-async function send(method: "PUT" | "DELETE", path: string, body?: unknown) {
-  const response = await fetch(path, {
+/** True if the server accepted the write. Never throws. */
+async function send(method: "PUT" | "DELETE", path: string, body?: unknown): Promise<boolean> {
+  const request = fetch(path, {
     method,
     // Lets a save finish even if the visitor closes or refreshes the page.
     keepalive: true,
     headers: body === undefined ? undefined : { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  if (!response.ok) throw new Error(`Save failed with ${response.status}`);
+  return request.then(
+    (response) => response.ok,
+    () => false,
+  );
 }
 
 interface Props {
@@ -55,17 +60,7 @@ export function DealProvider({ listings, initialSettings, initialShortlist, hasS
   const [filters, setFilters] = useState(NO_FILTERS);
   const [notice, setNotice] = useState<string | null>(null);
 
-  // A new visitor's first write creates their session, so later writes wait for it.
-  // After that, only writes to the same thing wait for each other, which keeps quick
-  // save-then-remove clicks in order without holding up anything else.
-  const sessionReady = useRef<Promise<void> | null>(hasSession ? Promise.resolve() : null);
-  const lastWrite = useRef(new Map<string, Promise<void>>());
-  const enqueue = useCallback((key: string, task: () => Promise<void>) => {
-    const before = Promise.all([sessionReady.current, lastWrite.current.get(key)]);
-    const done = before.then(task);
-    sessionReady.current ??= done;
-    lastWrite.current.set(key, done);
-  }, []);
+  const [enqueue] = useState(() => createWriteQueue(hasSession));
 
   const pending = useRef<Settings | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -75,12 +70,11 @@ export function DealProvider({ listings, initialSettings, initialShortlist, hasS
     const next = pending.current;
     if (!next) return;
     pending.current = null;
-    enqueue("settings", () =>
-      send("PUT", "/api/settings", next).then(
-        () => setNotice(null),
-        () => setNotice("Your settings apply now but could not be saved. They may reset on refresh."),
-      ),
-    );
+    enqueue("settings", async () => {
+      const ok = await send("PUT", "/api/settings", next);
+      setNotice(ok ? null : "Your settings apply now but could not be saved. They may reset on refresh.");
+      return ok;
+    });
   }, [enqueue]);
 
   useEffect(() => {
@@ -108,19 +102,12 @@ export function DealProvider({ listings, initialSettings, initialShortlist, hasS
       const apply = (add: boolean) =>
         setShortlist((list) => (add ? [id, ...list.filter((x) => x !== id)] : list.filter((x) => x !== id)));
       apply(saving);
-      enqueue(id, () =>
-        send(saving ? "PUT" : "DELETE", `/api/shortlist/${encodeURIComponent(id)}`).then(
-          () => setNotice(null),
-          () => {
-            apply(!saving);
-            setNotice(
-              saving
-                ? "Could not save that listing. Please try again."
-                : "Could not remove that listing. Please try again.",
-            );
-          },
-        ),
-      );
+      enqueue(id, async () => {
+        const ok = await send(saving ? "PUT" : "DELETE", `/api/shortlist/${encodeURIComponent(id)}`);
+        if (!ok) apply(!saving);
+        setNotice(ok ? null : `Could not ${saving ? "save" : "remove"} that listing. Please try again.`);
+        return ok;
+      });
     },
     [shortlist, enqueue],
   );

@@ -1,4 +1,5 @@
 import type { Listing } from "@/lib/types";
+import { asShown } from "@/lib/format";
 import type { Settings } from "@/lib/settings";
 import { analyzeFlip, type FlipAnalysis } from "./flip";
 import { analyzeRental, type RentalAnalysis } from "./rental";
@@ -37,7 +38,7 @@ function evaluate(listing: Listing, s: Settings): RankedListing {
     returnPct,
     dollars: isFlip ? active.netProfit : active.noi,
     maxOffer: active.maxOffer,
-    meetsTarget: returnPct >= target,
+    meetsTarget: asShown(returnPct) >= target,
     unrankedReason: listing.status === "Pending" ? "Pending sale" : null,
   };
 }
