@@ -1,56 +1,23 @@
 # Video walkthrough
 
-Aim for 4 minutes. The limit is 3 to 5. Say it in your own words: the lines below are prompts, not a script to read.
+A 3:39 recording of the live app at 1920 by 1080. The narration is an ElevenLabs clone of my own voice, used with my permission. The video says so in its first 10 seconds, in speech and on screen. Claude Code drafted the narration and recorded the screen with Playwright.
 
-## Before recording
+| Time | Topic | On screen |
+|---|---|---|
+| 0:00 | Maya and her problem | Discover deals |
+| 0:21 | The spread trap, then the top three | All listings, then the top three |
+| 0:55 | ROI or net profit | Rank by switch |
+| 1:11 | Flip or hold | Strategy switch |
+| 1:25 | Search and filter | All listings |
+| 1:35 | One property's math | 754 Mesquite Dr |
+| 1:49 | What if the estimates are wrong? | After-repair value slider at −10% |
+| 2:06 | Save, refresh, still there | Shortlist |
+| 2:21 | Trade-offs, and one feature cut | Comparison |
+| 2:39 | Where the AI was wrong | AI log, Assumptions |
+| 3:07 | Architecture and tests | Architecture notes, GitHub Actions |
+| 3:25 | What is next | Discover deals |
 
-1. Open https://new-western-dealsignal.vercel.app in a private window, so the shortlist is empty.
-2. Set the window to about 1280 pixels wide and zoom to 110%.
-3. Close other tabs and turn off notifications.
-4. Record the screen and your microphone with Loom, or QuickTime and then an unlisted YouTube upload.
-
-## 1. The user and the problem (0:00 to 0:30)
-
-**Show:** the Deals page.
-
-- Maya gets about 40 listings a week and has 10 minutes to pick 3.
-- She flips some and rents others, and those need different math.
-- The trap: 28 of these 30 listings look profitable on a simple spread. Six of them lose money after real costs.
-
-## 2. The core flow (0:30 to 2:15)
-
-1. Point at the top three. "1238 Ash Dr returns more per dollar: 50.7% ROI. 754 Mesquite Dr makes more in total: $105,842."
-2. Click **Net profit** beside Rank by. Mesquite moves to first. Click **ROI** to go back.
-3. Click **Buy and hold**. The measures and the order change. Click **Fix and flip**.
-4. Under What if, click **Both**. "Repairs up 20%, resale value down 10%. The same three still lead." Click **Baseline**.
-5. On 754 Mesquite Dr, click **See the math**. Show the verdict, **Verify before you act**, and one cost line with its formula.
-6. Click **Save**, go back, and save 1238 Ash Dr.
-7. Refresh the page, then open **Shortlist**. "Still there, because it is in Postgres." Point at the comparison.
-
-## 3. A decision and a cut (2:15 to 2:55)
-
-- **Decision:** one visible return and not a composite score. Give your own reason for choosing ROI.
-- **Cut:** AI-written deal summaries. They would add text Maya has to check, when the numbers are already on screen.
-
-## 4. Where the AI was wrong (2:55 to 3:35)
-
-- Every unit test passed, but a separate AI review broke the code 15 ways and the tests caught only 1.
-- Example: the holding period could be stuck at 6 months, because the tests only used the default.
-- The fix: hand-worked cases with every input changed. They caught 19 of 20 new breaks, and one more test caught the last.
-
-**Show:** the Assumptions page. Change Months held to 9, press Enter, then click **Restore defaults**.
-
-## 5. What is next (3:35 to 4:00)
-
-- First, importing a weekly listing file, because Maya's listings arrive every week.
-- Then loan terms, then nearby sales to test resale values.
-
-## After recording
-
-1. Watch it once. Check the sound and that it runs 3 to 5 minutes.
-2. Loom: set the link so anyone with it can view. YouTube: choose Unlisted.
-3. Open the link in a private window to confirm it plays.
-4. Put it in `README.md` and `SUBMISSION.md`.
+The recording is not in this repository. The link goes in the README and [submission notes](../SUBMISSION.md) once it is uploaded.
 
 ## If they ask follow-up questions
 
