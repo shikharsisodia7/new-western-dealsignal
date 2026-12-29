@@ -216,13 +216,16 @@ test("a failed save is undone and explained [expects errors]", async ({ page }) 
 
 test("quick clicks that both fail end on what the server holds [expects errors]", async ({ page }) => {
   await page.goto("/");
+  let release = () => {};
+  const bothClicked = new Promise<void>((done) => (release = done));
   await page.route("**/api/shortlist/**", async (r) => {
-    await new Promise((done) => setTimeout(done, 300));
+    await bothClicked;
     await r.fulfill({ status: 500, body: "{}" });
   });
   const top = page.getByRole("region", { name: "Top three" });
   await top.getByRole("button", { name: "Save 754 Mesquite Dr" }).click();
   await top.getByRole("button", { name: "Remove 754 Mesquite Dr" }).click();
+  release();
   await expect(page.getByText("Could not remove that listing. Please try again.")).toBeVisible();
   await expect(top.getByRole("button", { name: "Save 754 Mesquite Dr" })).toBeVisible();
 });
@@ -241,10 +244,11 @@ test("an unknown listing is a real 404 [expects errors]", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "We could not find that page" })).toBeVisible();
 });
 
-test("works by keyboard alone", async ({ page, isMobile }) => {
+test("works by keyboard alone", async ({ page, isMobile, browserName }) => {
   test.skip(isMobile, "keyboard check runs on desktop");
   await page.goto("/");
-  await page.keyboard.press("Tab");
+  // Safari skips links on Tab unless Option is held or a setting is changed.
+  await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
   await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
   await page.getByRole("button", { name: "Buy and hold" }).focus();
   await page.keyboard.press("Enter");
