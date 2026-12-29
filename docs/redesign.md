@@ -32,7 +32,7 @@ Claude opened five public Mobbin pages in an automated browser and read the prev
 
 ## Decisions
 
-- **One deal leads.** The best deal gets a large dark panel with its return and cost chart. Second and third sit beside it. Three equal cards gave Maya no place to start.
+- **One deal leads.** The best deal gets a large dark panel with its return and cost chart. Second and third sit beside it. Three equal cards gave Maya no place to start. Its warnings and buttons sit directly under the return, so on a phone they fit on the first screen. Phones leave out the chart.
 - **A map shows the whole week.** Each deal is a dot, placed by cash needed and return, with a line at Maya's target. A note beside it counts the listings whose spread hides a loss.
 - **The property page answers "how much can I pay?"** A ruler shows the asking price against the most she can pay for her target.
 - **Uncertainty is a grid.** It shows 30 mixes of higher repairs and lower value at once. Clicking a square re-ranks every listing. Sliders remain for values in between.

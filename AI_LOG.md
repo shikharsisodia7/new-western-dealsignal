@@ -26,7 +26,7 @@
 
 - One property was worked out by hand before the code was written. See the [methodology](docs/financial-methodology.md).
 - A Python script recomputes the results from the CSV with exact fractions: 7,696 checks, no mismatches. AI wrote it too, so it catches slips better than shared misunderstandings.
-- 133 unit, 21 integration and 45 browser tests pass. The browser tests also ran on the live site.
+- 133 unit, 21 integration and 45 browser tests pass. On the live site they also ran in Firefox and Safari's engine.
 - Edge cases included missing and zero values, a database outage, a forged cookie and requests from another site.
 
 ## What I did without AI

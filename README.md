@@ -88,6 +88,8 @@ Open http://localhost:3000.
 | `npm run test:integration` | API and database: persistence, visitor isolation, rejected requests, session limit (21 tests) |
 | `npm run test:e2e` | Core flow, accessibility and layout in desktop and phone browsers (45 tests) |
 
+`E2E_ALL_BROWSERS=1` adds Firefox and Safari's engine. Safari needs HTTPS, so point it at a deployed site with `E2E_BASE_URL`.
+
 Before the browser tests, run `npx playwright install chromium` once and `npm run build`. The [QA report](docs/qa-report.md) has results and what is not covered.
 
 ## AI usage

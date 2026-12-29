@@ -5,14 +5,18 @@ Results from 29 December 2026.
 | Check | Local | CI | Live site |
 |---|---|---|---|
 | Types, lint, formatting | Pass | Pass | |
-| Unit tests | 131 passed | Pass | |
+| Unit tests | 133 passed | Pass | |
 | Independent finance check | 7,696 checks, 0 mismatches | Pass | |
-| Integration tests | 19 passed | Pass | Not run: they refuse a hosted database |
-| Browser tests, desktop and phone | 41 passed, 3 skipped | Pass | 41 passed, 3 skipped |
+| Integration tests | 21 passed | Pass | Not run: they refuse a hosted database |
+| Chromium, desktop and phone | 45 passed, 3 skipped | Pass | 45 passed, 3 skipped |
+| Firefox, desktop | 24 passed | | 24 passed |
+| WebKit (Safari's engine), desktop and iPhone size | Needs HTTPS | | 45 passed, 3 skipped |
 
 The skipped tests cover keyboard use, column sorting and the sidebar, which apply to desktop only.
 
 These results are for the redesigned interface. Every calculated value was byte-identical before and after it.
+
+Early runs against the live site also had a few page-load timeouts, at most four in one run. The same tests passed when repeated, and the final full run had none.
 
 ## Checked by hand or script
 
@@ -33,6 +37,6 @@ Accessibility was scanned with axe against WCAG 2.2 AA on every screen, with no 
 ## Not covered
 
 - Screen readers used by a person. Automated scans find only some problems.
-- Safari and Firefox. Tests ran in Chromium, including the phone layout.
+- The Safari app itself. WebKit in Playwright is the same engine, not the same browser.
 - Load testing.
 - A real phone.

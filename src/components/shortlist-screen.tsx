@@ -54,7 +54,9 @@ export function ShortlistScreen() {
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div>
           <h1 className="page-title">Your shortlist</h1>
-          <p className="mt-1 text-muted">Saved in this browser. Compare up to {MAX_COMPARED} at a time.</p>
+          <p className="mt-1 text-muted">
+            Saved in this browser. Compare up to {MAX_COMPARED} at a time. All returns are estimates.
+          </p>
         </div>
         <StrategySwitch />
       </div>
