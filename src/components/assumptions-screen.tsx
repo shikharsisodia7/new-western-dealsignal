@@ -1,0 +1,356 @@
+"use client";
+
+import { useId, useState, type ReactNode } from "react";
+import {
+  assumptionsSchema,
+  DEFAULT_ASSUMPTIONS,
+  INSURANCE_STATES,
+  TAX_CITIES,
+  type Assumptions,
+} from "@/lib/finance/assumptions";
+import { impactOf } from "@/lib/finance/impact";
+import type { Strategy } from "@/lib/settings";
+import { ScenarioNotice } from "./controls";
+import { useDeals } from "./deal-provider";
+import { Formulas } from "./formulas";
+
+const SOURCES = {
+  buying: {
+    name: "Redfin, cash buyers",
+    url: "https://www.redfin.com/blog/are-there-closing-costs-if-you-pay-cash-for-a-house/",
+  },
+  time: {
+    name: "ATTOM, Q3 2026",
+    url: "https://www.attomdata.com/news/market-trends/flipping/q3-2026-home-flipping-report/",
+  },
+  utilities: {
+    name: "J.D. Power, Q3 2026",
+    url: "https://www.jdpower.com/business/news/quarterly-share-of-wallet-tracker-u-s-utilities-october-2026/",
+  },
+  selling: { name: "Homes.com", url: "https://www.homes.com/learn/how-much-does-it-cost-to-sell-a-home/" },
+  vacancy: { name: "Census, Q2 2026", url: "https://www.census.gov/housing/hvs/files/qtr226/Q226press.pdf" },
+  management: { name: "iPropertyManagement", url: "https://ipropertymanagement.com/research/property-management-fees" },
+  maintenance: {
+    name: "Fannie Mae",
+    url: "https://yourhome.fanniemae.com/own/how-build-your-maintenance-and-repair-budget",
+  },
+  tax: {
+    name: "Tax Foundation, 2024 county rates",
+    url: "https://taxfoundation.org/data/all/state/property-taxes-by-state-county/",
+  },
+  insurance: {
+    name: "Insurance.com, December 2026",
+    url: "https://www.insurance.com/home-and-renters-insurance/home-insurance-basics/average-homeowners-insurance-rates-by-state.aspx",
+  },
+  landlord: {
+    name: "Policygenius",
+    url: "https://www.policygenius.com/homeowners-insurance/homeowners-insurance-vs-landlord-insurance",
+  },
+};
+
+type NumberKey = { [K in keyof Assumptions]: Assumptions[K] extends number ? K : never }[keyof Assumptions];
+
+interface FieldSpec {
+  key: NumberKey;
+  label: string;
+  unit: string;
+  /** Size of the test change used to measure this input's effect. */
+  step: number;
+  stepLabel: string;
+  why: string;
+  source: { name: string; url: string };
+}
+
+const FLIP_FIELDS: FieldSpec[] = [
+  {
+    key: "buyingPct",
+    label: "Buying costs",
+    unit: "% of price",
+    step: 1,
+    stepLabel: "1 point",
+    why: "Title, escrow, recording and inspection for a cash purchase. The usual range is 1% to 3%.",
+    source: SOURCES.buying,
+  },
+  {
+    key: "holdingMonths",
+    label: "Months held",
+    unit: "months",
+    step: 1,
+    stepLabel: "1 month",
+    why: "The average flip takes 151 days. Six months leaves some room for delay.",
+    source: SOURCES.time,
+  },
+  {
+    key: "carryMonthly",
+    label: "Utilities and upkeep while empty",
+    unit: "$ a month",
+    step: 100,
+    stepLabel: "$100",
+    why: "An occupied home averages $409 for electricity, gas and water. An empty one uses less, which leaves room for yard care.",
+    source: SOURCES.utilities,
+  },
+  {
+    key: "sellingPct",
+    label: "Selling costs",
+    unit: "% of ARV",
+    step: 1,
+    stepLabel: "1 point",
+    why: "Agent commissions, title and transfer costs. The usual range is 6% to 10%.",
+    source: SOURCES.selling,
+  },
+];
+
+const HOLD_FIELDS: FieldSpec[] = [
+  {
+    key: "vacancyPct",
+    label: "Vacancy",
+    unit: "% of rent",
+    step: 1,
+    stepLabel: "1 point",
+    why: "7.3% of US rentals are vacant. We add 0.7% for unpaid rent, the rate Invitation Homes reported for 2025.",
+    source: SOURCES.vacancy,
+  },
+  {
+    key: "managementPct",
+    label: "Property management",
+    unit: "% of rent collected",
+    step: 1,
+    stepLabel: "1 point",
+    why: "The national average is 10%. Set it to 0 if you manage it yourself.",
+    source: SOURCES.management,
+  },
+  {
+    key: "maintenancePct",
+    label: "Maintenance and replacements",
+    unit: "% of ARV",
+    step: 0.5,
+    stepLabel: "half a point",
+    why: "Fannie Mae suggests 1% to 4% of value a year. We use the low end because the home has just been renovated.",
+    source: SOURCES.maintenance,
+  },
+];
+
+const UPLIFT_FIELD: FieldSpec = {
+  key: "insuranceUpliftPct",
+  label: "Extra for investor policies",
+  unit: "% on top",
+  step: 10,
+  stepLabel: "10 points",
+  why: "Landlord policies cost about 25% more than homeowner policies. We use the same uplift while the home is empty.",
+  source: SOURCES.landlord,
+};
+
+function NumberField(props: {
+  label: string;
+  unit: string;
+  value: number;
+  isValid: (n: number) => boolean;
+  onCommit: (n: number) => void;
+  children?: ReactNode;
+}) {
+  const id = useId();
+  const [draft, setDraft] = useState<string | null>(null);
+  const text = draft ?? String(props.value);
+  const accepts = (t: string) => t.trim() !== "" && props.isValid(Number(t));
+  const invalid = !accepts(text);
+
+  return (
+    <div>
+      <label htmlFor={id} className="font-medium">
+        {props.label}
+      </label>
+      <div className="mt-1 flex items-center gap-2">
+        <input
+          id={id}
+          className="field max-w-24 aria-invalid:border-loss"
+          inputMode="decimal"
+          value={text}
+          aria-invalid={invalid}
+          aria-describedby={`${id}-help`}
+          onChange={(e) => {
+            setDraft(e.target.value);
+            if (accepts(e.target.value)) props.onCommit(Number(e.target.value));
+          }}
+          onBlur={() => setDraft(null)}
+        />
+        <span className="text-sm text-muted">{props.unit}</span>
+      </div>
+      <div id={`${id}-help`} className="mt-1.5 text-sm text-muted">
+        {invalid && (
+          <p className="text-loss">Enter a number in a realistic range. The last valid value is still in use.</p>
+        )}
+        {props.children}
+      </div>
+    </div>
+  );
+}
+
+function SourceLink({ source }: { source: { name: string; url: string } }) {
+  return (
+    <a className="link" href={source.url} target="_blank" rel="noreferrer">
+      {source.name}
+    </a>
+  );
+}
+
+const points = (n: number) => `${n < 0 ? "lowers" : "raises"} the typical`;
+
+function ImpactText({ strategy, value, stepLabel }: { strategy: Strategy; value: number | null; stepLabel: string }) {
+  if (value === null) return null;
+  const measure = strategy === "flip" ? "ROI" : "rental yield";
+  return (
+    <p className="text-ink">
+      {Math.abs(value) < 0.005
+        ? `Adding ${stepLabel} barely moves the typical ${measure}.`
+        : `Adding ${stepLabel} ${points(value)} ${measure} by ${Math.abs(value).toFixed(2)} points.`}
+    </p>
+  );
+}
+
+export function AssumptionsScreen() {
+  const { listings, settings, updateSettings } = useDeals();
+  const a = settings.assumptions;
+  const changed = JSON.stringify(a) !== JSON.stringify(DEFAULT_ASSUMPTIONS);
+
+  const commit = (next: Assumptions) => updateSettings({ assumptions: next });
+  const valid = (next: Assumptions) => assumptionsSchema.safeParse(next).success;
+
+  const field = (f: FieldSpec, strategies: Strategy[]) => (
+    <NumberField
+      key={f.key}
+      label={f.label}
+      unit={f.unit}
+      value={a[f.key]}
+      isValid={(n) => valid({ ...a, [f.key]: n })}
+      onCommit={(n) => commit({ ...a, [f.key]: n })}
+    >
+      {strategies.map((s) => (
+        <ImpactText
+          key={s}
+          strategy={s}
+          stepLabel={f.stepLabel}
+          value={impactOf(listings, settings, s, (x) => ({ ...x, [f.key]: x[f.key] + f.step }))}
+        />
+      ))}
+      <p>
+        {f.why} Source: <SourceLink source={f.source} />
+      </p>
+    </NumberField>
+  );
+
+  const target = (key: "targetFlipRoiPct" | "targetYieldPct", label: string, why: string) => (
+    <NumberField
+      label={label}
+      unit="%"
+      value={a[key]}
+      isValid={(n) => valid({ ...a, [key]: n })}
+      onCommit={(n) => commit({ ...a, [key]: n })}
+    >
+      <p>{why}</p>
+    </NumberField>
+  );
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">Assumptions</h1>
+          <p className="mt-1 max-w-prose text-muted">
+            Every modeled number starts here. Change one and all listings are recalculated and ranked again.
+          </p>
+        </div>
+        <button type="button" className="button" disabled={!changed} onClick={() => commit(DEFAULT_ASSUMPTIONS)}>
+          Restore defaults
+        </button>
+      </div>
+      <ScenarioNotice />
+
+      <section aria-labelledby="targets" className="panel p-5 md:p-6">
+        <h2 id="targets" className="text-lg font-semibold">
+          Your targets
+        </h2>
+        <div className="mt-4 grid gap-6 md:grid-cols-3">
+          {target(
+            "targetFlipRoiPct",
+            "Flip ROI you want",
+            "Your preference, not a market fact. It sets the most you should pay and which deals pass.",
+          )}
+          {target(
+            "targetYieldPct",
+            "Rental yield you want",
+            "Your preference, not a market fact. Compare it with what your money could earn elsewhere.",
+          )}
+        </div>
+      </section>
+
+      <section aria-labelledby="flip" className="panel p-5 md:p-6">
+        <h2 id="flip" className="text-lg font-semibold">
+          Flip costs
+        </h2>
+        <div className="mt-4 grid gap-x-8 gap-y-6 md:grid-cols-2">
+          {FLIP_FIELDS.map((f) => field(f, f.key === "buyingPct" ? ["flip", "hold"] : ["flip"]))}
+        </div>
+      </section>
+
+      <section aria-labelledby="hold" className="panel p-5 md:p-6">
+        <h2 id="hold" className="text-lg font-semibold">
+          Rental costs
+        </h2>
+        <div className="mt-4 grid gap-x-8 gap-y-6 md:grid-cols-2">{HOLD_FIELDS.map((f) => field(f, ["hold"]))}</div>
+      </section>
+
+      <section aria-labelledby="local" className="panel p-5 md:p-6">
+        <h2 id="local" className="text-lg font-semibold">
+          Tax and insurance by location
+        </h2>
+        <p className="mt-1 max-w-prose text-sm text-muted">
+          Yearly cost as a share of home value. Used in both strategies: on the purchase price while a flip is held, and
+          on the ARV once a rental is renovated.
+        </p>
+        <h3 className="mt-5 font-semibold">Property tax</h3>
+        <p className="max-w-prose text-sm text-muted">
+          What owner-occupiers pay in each city&apos;s main county. Investors usually pay more because they cannot claim
+          homestead exemptions. Source: <SourceLink source={SOURCES.tax} />
+        </p>
+        <div className="mt-3 grid grid-cols-2 gap-4 md:grid-cols-4">
+          {TAX_CITIES.map((city) => {
+            const next = (n: number) => ({ ...a, taxPctByCity: { ...a.taxPctByCity, [city]: n } });
+            return (
+              <NumberField
+                key={city}
+                label={city}
+                unit="%"
+                value={a.taxPctByCity[city]}
+                isValid={(n) => valid(next(n))}
+                onCommit={(n) => commit(next(n))}
+              />
+            );
+          })}
+        </div>
+        <h3 className="mt-6 font-semibold">Homeowner insurance</h3>
+        <p className="max-w-prose text-sm text-muted">
+          Average state premium for $300,000 of dwelling cover, divided by $300,000. Source:{" "}
+          <SourceLink source={SOURCES.insurance} />
+        </p>
+        <div className="mt-3 grid grid-cols-2 gap-4 md:grid-cols-5">
+          {INSURANCE_STATES.map((state) => {
+            const next = (n: number) => ({ ...a, insurancePctByState: { ...a.insurancePctByState, [state]: n } });
+            return (
+              <NumberField
+                key={state}
+                label={state}
+                unit="%"
+                value={a.insurancePctByState[state]}
+                isValid={(n) => valid(next(n))}
+                onCommit={(n) => commit(next(n))}
+              />
+            );
+          })}
+        </div>
+        <div className="mt-6 max-w-md">{field(UPLIFT_FIELD, ["flip", "hold"])}</div>
+      </section>
+
+      <Formulas />
+    </div>
+  );
+}
