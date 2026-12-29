@@ -1,0 +1,168 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+/** Fails a test if the page logs an error or any request fails, whatever the test is about. */
+test.beforeEach(async ({ page }) => {
+  const problems: string[] = [];
+  page.on("console", (m) => m.type() === "error" && problems.push(m.text()));
+  page.on("pageerror", (e) => problems.push(e.message));
+  (page as Page & { problems?: string[] }).problems = problems;
+});
+test.afterEach(async ({ page }, info) => {
+  if (info.title.includes("[expects errors]")) return;
+  expect((page as Page & { problems?: string[] }).problems).toEqual([]);
+});
+
+const topAddresses = (page: Page) =>
+  page.getByRole("region", { name: "Top three" }).getByRole("heading").allTextContents();
+const savedResponse = (page: Page, path = "/api/shortlist/") =>
+  page.waitForResponse((r) => r.url().includes(path) && r.status() === 204);
+const listed = (page: Page) => page.getByText(/^Showing \d+ of 30 listings$/);
+
+test("Maya finds, checks, saves and compares three deals", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Look at these three first");
+  expect(await topAddresses(page)).toEqual(["1238 Ash Dr", "754 Mesquite Dr", "2765 Walnut Dr"]);
+
+  await page.getByRole("region", { name: "Top three" }).getByRole("link", { name: "754 Mesquite Dr" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("754 Mesquite Dr");
+  await expect(page.getByText("Ranks #2 of 25.")).toBeVisible();
+  await expect(page.getByRole("row", { name: /^Net profit/ })).toContainText("$105,842");
+  await expect(page.getByRole("heading", { name: "Verify before you act" })).toBeVisible();
+
+  let saved = savedResponse(page);
+  await page.getByRole("button", { name: "Save 754 Mesquite Dr" }).click();
+  await saved;
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Remove 754 Mesquite Dr" })).toBeVisible();
+
+  await page.getByRole("link", { name: "Back to deals" }).click();
+  saved = savedResponse(page);
+  await page.getByRole("region", { name: "Top three" }).getByRole("button", { name: "Save 1238 Ash Dr" }).click();
+  await saved;
+
+  await page.getByRole("link", { name: /^Shortlist/ }).click();
+  await expect(page.getByRole("heading", { name: "Side by side" })).toBeVisible();
+  await expect(page.getByRole("row", { name: /^ROI/ })).toContainText("50.7% (best)");
+  await expect(page.getByRole("row", { name: /^Net profit/ })).toContainText("$105,842 (best)");
+
+  saved = savedResponse(page);
+  await page.getByRole("button", { name: "Remove 754 Mesquite Dr" }).click();
+  await saved;
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Remove 1238 Ash Dr" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Remove 754 Mesquite Dr" })).toHaveCount(0);
+});
+
+test("switching strategy changes the metrics, the ranking and survives a refresh", async ({ page }) => {
+  await page.goto("/");
+  const saved = savedResponse(page, "/api/settings");
+  await page.getByRole("button", { name: "Buy and hold" }).click();
+  expect((await topAddresses(page))[0]).toBe("754 Mesquite Dr");
+  await expect(page.getByRole("region", { name: "Top three" }).getByText("Yield on cost").first()).toBeVisible();
+  await saved;
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Buy and hold" })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("ranking by net profit puts the biggest profit first", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("group", { name: "Rank by" }).getByRole("button", { name: "Net profit" }).click();
+  expect((await topAddresses(page))[0]).toBe("754 Mesquite Dr");
+});
+
+test("filters narrow the list, explain an empty result, and reset", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Location").selectOption("TX");
+  await expect(listed(page)).toHaveText("Showing 14 of 30 listings");
+  await page.getByLabel("Highest price").fill("$150,000");
+  await expect(listed(page)).toHaveText("Showing 4 of 30 listings");
+  await page.getByLabel("Highest price").fill("1");
+  await expect(page.getByText("No listings match these filters")).toBeVisible();
+  await page.getByRole("button", { name: "Clear all filters" }).click();
+  await expect(listed(page)).toHaveText("Showing 30 of 30 listings");
+});
+
+test("a scenario changes results everywhere and can be undone", async ({ page }) => {
+  await page.goto("/property/P021");
+  await expect(page.getByText("47.0% ROI")).toBeVisible();
+  await page.getByLabel(/^After-repair value/).fill("-10");
+  await expect(page.getByText("32.3% ROI")).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Scenario on:" })).toContainText("ARV \u221210%");
+  await page.getByRole("link", { name: "Back to deals" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Scenario on:" })).toBeVisible();
+  await page.getByRole("button", { name: "Back to baseline" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Scenario on:" })).toHaveCount(0);
+});
+
+test("editing an assumption re-ranks, rejects nonsense, and restores", async ({ page }) => {
+  await page.goto("/assumptions");
+  const selling = page.getByLabel("Selling costs");
+  await selling.fill("abc");
+  await expect(page.getByText(/last valid value is still in use/)).toBeVisible();
+  await selling.fill("20");
+  await selling.blur();
+  await page.getByRole("link", { name: "Deals", exact: true }).click();
+  await expect(page.getByRole("region", { name: "Top three" }).getByText("50.7%")).toHaveCount(0);
+  await page.getByRole("link", { name: "Assumptions" }).click();
+  await page.getByRole("button", { name: "Restore defaults" }).click();
+  await expect(selling).toHaveValue("8");
+});
+
+test("a new visitor's quick saves all land in one shortlist", async ({ page }) => {
+  await page.goto("/");
+  const top = page.getByRole("region", { name: "Top three" });
+  const responses = Promise.all(["P023", "P021", "P004"].map((id) => savedResponse(page, `/api/shortlist/${id}`)));
+  for (const a of ["1238 Ash Dr", "754 Mesquite Dr", "2765 Walnut Dr"])
+    await top.getByRole("button", { name: `Save ${a}` }).click();
+  await responses;
+  await page.reload();
+  await expect(page.getByRole("link", { name: "Shortlist (3)" })).toBeVisible();
+});
+
+test("a failed save is undone and explained [expects errors]", async ({ page }) => {
+  await page.goto("/");
+  await page.route("**/api/shortlist/**", (r) => r.fulfill({ status: 500, body: "{}" }));
+  await page.getByRole("region", { name: "Top three" }).getByRole("button", { name: "Save 754 Mesquite Dr" }).click();
+  await expect(page.getByText("Could not save that listing. Please try again.")).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Top three" }).getByRole("button", { name: "Save 754 Mesquite Dr" }),
+  ).toBeVisible();
+});
+
+test("an unknown listing is a real 404 [expects errors]", async ({ page }) => {
+  const response = await page.goto("/property/NOPE");
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole("heading", { name: "We could not find that page" })).toBeVisible();
+});
+
+test("works by keyboard alone", async ({ page, isMobile }) => {
+  test.skip(isMobile, "keyboard check runs on desktop");
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+  await page.getByRole("button", { name: "Buy and hold" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "Buy and hold" })).toHaveAttribute("aria-pressed", "true");
+});
+
+for (const path of ["/", "/property/P021", "/property/P010", "/shortlist", "/assumptions"]) {
+  test(`${path} has no accessibility violations and no sideways scroll`, async ({ page }) => {
+    await page.goto(path);
+    if (path === "/shortlist") {
+      await page.goto("/");
+      const responses = Promise.all(["P023", "P021", "P004"].map((id) => savedResponse(page, `/api/shortlist/${id}`)));
+      for (const a of ["1238 Ash Dr", "754 Mesquite Dr", "2765 Walnut Dr"])
+        await page
+          .getByRole("region", { name: "Top three" })
+          .getByRole("button", { name: `Save ${a}` })
+          .click();
+      await responses;
+      await page.goto(path);
+      await expect(page.getByRole("heading", { name: "Side by side" })).toBeVisible();
+    }
+    const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+    expect(results.violations.map((v) => `${v.id}: ${v.nodes[0].html}`)).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  });
+}
