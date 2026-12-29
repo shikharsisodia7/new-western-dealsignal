@@ -4,7 +4,7 @@
 Browser
   React screens  ──  DealProvider (settings, filters, shortlist)
        │                    │
-       │                    └─ src/lib/finance: pure functions, run in the browser and on the server
+       │                    └─ src/lib/finance (same code on browser and server)
        ▼
 Next.js on Vercel (region iad1)
   (app)/layout.tsx              reads listings, settings and shortlist

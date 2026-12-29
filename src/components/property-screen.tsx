@@ -193,10 +193,11 @@ export function PropertyScreen({ id }: { id: string }) {
               </div>
               <Breakdown row={row} settings={settings} />
             </section>
-            <StressTest id={id} />
           </div>
         )}
       </div>
+
+      {row.returnPct !== null && <StressTest id={id} />}
     </div>
   );
 }

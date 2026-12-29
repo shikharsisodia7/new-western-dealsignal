@@ -53,8 +53,8 @@ export function StressTest({ id }: { id: string }) {
         Pick a square or move a slider. Every listing is ranked again, not just this one.
       </p>
 
-      <div className="mt-5 space-y-6">
-        <div className="grid gap-x-12 gap-y-5 md:grid-cols-2">
+      <div className="mt-5 grid gap-x-12 gap-y-6 xl:grid-cols-[18rem_minmax(0,1fr)]">
+        <div className="grid content-start gap-x-12 gap-y-5 md:grid-cols-2 xl:grid-cols-1">
           <dl aria-label="Result with this scenario" className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1">
             <div>
               <dt className="text-sm text-muted">{terms.returnName}</dt>
