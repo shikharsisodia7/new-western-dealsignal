@@ -15,12 +15,12 @@ export function DealsScreen() {
   const onTarget = available.filter((r) => r.meetsTarget).length;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 md:space-y-6">
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div>
           <h1 className="page-title">Look at these three first</h1>
           <p className="mt-1 text-muted">
-            The best of {available.length} available listings. {onTarget} meet your {rateText(targetFor(settings))}{" "}
+            Estimates for {available.length} available listings. {onTarget} meet your {rateText(targetFor(settings))}{" "}
             {TERMS[settings.strategy].targetUnit} target.
           </p>
         </div>

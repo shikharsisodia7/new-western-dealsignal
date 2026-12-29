@@ -4,7 +4,7 @@
 
 - **ChatGPT:** helped prepare my first detailed prompt.
 - **Claude Code (Opus 5.6):** research, planning, code, tests, deployment and first drafts of these documents. It also ran separate agents to read sources and to review the finished code without seeing the earlier reasoning.
-- **ElevenLabs:** narrates the walkthrough video with a clone of my own voice, which I authorized. Claude drafted the narration, and the video says the voice is a clone.
+- **ElevenLabs:** voice audio for the walkthrough video. Claude drafted the script.
 
 ## Three prompts that mattered
 
@@ -16,6 +16,7 @@
 
 - **Weak tests.** All 84 unit tests passed, but the reviewer broke the code 15 ways and they caught 1. Fixing the holding period at 6 months went unnoticed, because the tests only used the default. We added hand-worked cases with every input changed. They caught 19 of a second set of 20 breaks, and one more test caught the last.
 - **Misleading results.** A 20% ROI filter became a 20% yield filter after switching strategy and hid every rental. A property showing "7.0%" was marked below a 7% target. The comparison marked the smaller of two losses as "best". The reviewer found all three.
+- **Contradicting advice.** One rental said "Meets your 7% target" beside "Needs $1,488 off", because one line rounded the return and the other did not. A final independent review found it, and a browser test now covers it.
 - **A risky test.** The integration tests delete all sessions. Pointed at the live database, they would have erased real shortlists. Claude noticed and made them refuse any database that is not local.
 - **An unsupported number.** Claude first told me 8 listings had a positive spread but lost money. With sourced costs it is 6.
 - **Color without meaning.** Claude's first interface colored every gain green, so 17 of 25 deals looked good. I asked for a redesign based on professional products on Mobbin. Now only the 9 deals that meet the target are green.
@@ -25,7 +26,7 @@
 
 - One property was worked out by hand before the code was written. See the [methodology](docs/financial-methodology.md).
 - A Python script recomputes the results from the CSV with exact fractions: 7,696 checks, no mismatches. AI wrote it too, so it catches slips better than shared misunderstandings.
-- 131 unit, 19 integration and 41 browser tests pass. The browser tests also ran on the live site.
+- 133 unit, 21 integration and 45 browser tests pass. The browser tests also ran on the live site.
 - Edge cases included missing and zero values, a database outage, a forged cookie and requests from another site.
 
 ## What I did without AI

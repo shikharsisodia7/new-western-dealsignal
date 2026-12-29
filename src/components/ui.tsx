@@ -1,7 +1,6 @@
 "use client";
 
 import { Bookmark, TriangleAlert } from "lucide-react";
-import type { ReactNode } from "react";
 import type { RankedListing } from "@/lib/finance/rank";
 import { percent } from "@/lib/format";
 import type { Check } from "@/lib/quality";
@@ -14,8 +13,8 @@ export function SaveButton({
 }: {
   id: string;
   address: string;
-  /** "icon" for dense rows, "primary" where saving is the main action. */
-  look?: "standard" | "icon" | "primary" | "night" | "mint";
+  /** "icon" for dense rows, "mint" where saving is the main action. */
+  look?: "standard" | "icon" | "night" | "mint";
 }) {
   const { shortlist, toggleSaved } = useDeals();
   const saved = shortlist.includes(id);
@@ -24,7 +23,7 @@ export function SaveButton({
     ? dark
       ? "border-mint bg-night-raised text-mint hover:bg-night-line"
       : "border-accent bg-accent-soft text-accent-strong hover:bg-accent-soft"
-    : { primary: "button-primary", night: "button-night", mint: "button-mint", standard: "", icon: "" }[look];
+    : { night: "button-night", mint: "button-mint", standard: "", icon: "" }[look];
   return (
     <button
       type="button"
@@ -35,7 +34,7 @@ export function SaveButton({
       className={`button ${look === "icon" ? "w-11 px-0 md:w-9" : ""} ${state}`}
     >
       <Bookmark aria-hidden className="size-4" fill={saved ? "currentColor" : "none"} />
-      {look !== "icon" && (saved ? "Saved" : look === "primary" || look === "mint" ? "Save to shortlist" : "Save")}
+      {look !== "icon" && (saved ? "Saved" : look === "mint" ? "Save to shortlist" : "Save")}
     </button>
   );
 }
@@ -97,28 +96,7 @@ export function Segmented<T extends string>(props: {
   );
 }
 
-export function Metric({
-  label,
-  value,
-  note,
-  tone = "plain",
-}: {
-  label: string;
-  value: ReactNode;
-  note?: ReactNode;
-  tone?: Tone;
-}) {
-  return (
-    <div>
-      <dt className="text-sm text-muted">{label}</dt>
-      <dd className={`mt-0.5 text-2xl font-semibold tracking-tight ${TONES[tone]}`}>{value}</dd>
-      {note && <dd className="mt-0.5 text-sm text-muted">{note}</dd>}
-    </div>
-  );
-}
-
 type Tone = "plain" | "gain" | "loss";
-const TONES: Record<Tone, string> = { plain: "", gain: "text-accent", loss: "text-loss" };
 
 /** Green is reserved for returns that meet the visitor's target, so it always means something. */
 export function toneOf(row: RankedListing): Tone {

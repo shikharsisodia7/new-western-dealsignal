@@ -3,6 +3,7 @@ import { activeFilters, applyFilters, countActive, NO_FILTERS, type Filters } fr
 import { rankGap } from "@/lib/finance/explain";
 import { rankListings } from "@/lib/finance/rank";
 import { cashIn, spreadTrap, ticks } from "@/lib/market";
+import { createLimiter } from "@/lib/rate-limit";
 import { sensitivity } from "@/lib/sensitivity";
 import { DEFAULT_SETTINGS, type Settings } from "@/lib/settings";
 import { tradeOffs } from "@/lib/trade-offs";
@@ -139,4 +140,22 @@ describe("market map", () => {
     expect(ticks(-22, 55, 5)).toEqual([-20, 0, 20, 40]);
     expect(ticks(90_000, 540_000, 5)).toEqual([100_000, 200_000, 300_000, 400_000, 500_000]);
   });
+});
+
+it("the limiter counts each key alone and starts again in a new window", () => {
+  let time = 0;
+  const allow = createLimiter(2, 1000, () => time);
+  expect([allow("a"), allow("a"), allow("a"), allow("b")]).toEqual([true, true, false, true]);
+  time = 1000;
+  expect(allow("a")).toBe(true);
+});
+
+it("a loss never meets a target of zero, even when it rounds to 0.0%", () => {
+  const settings: Settings = {
+    ...DEFAULT_SETTINGS,
+    assumptions: { ...DEFAULT_SETTINGS.assumptions, targetFlipRoiPct: 0 },
+    scenario: { ...DEFAULT_SETTINGS.scenario, repairPct: -20 },
+  };
+  for (const r of rankListings(listings, settings))
+    if (r.dollars !== null && r.dollars < 0) expect(r.meetsTarget).toBe(false);
 });

@@ -83,10 +83,10 @@ Open http://localhost:3000.
 
 | Command | Covers |
 |---|---|
-| `npm test` | Return formulas, ranking, ties, filters, data checks, bad input (131 tests) |
+| `npm test` | Return formulas, ranking, ties, filters, data checks, bad input (133 tests) |
 | `npm run verify:finance` | Recomputes results in Python with exact fractions (7,696 checks, needs Python 3) |
-| `npm run test:integration` | API and database: persistence, visitor isolation, rejected requests (19 tests) |
-| `npm run test:e2e` | Core flow, accessibility and layout in desktop and phone browsers (41 tests) |
+| `npm run test:integration` | API and database: persistence, visitor isolation, rejected requests, session limit (21 tests) |
+| `npm run test:e2e` | Core flow, accessibility and layout in desktop and phone browsers (45 tests) |
 
 Before the browser tests, run `npx playwright install chromium` once and `npm run build`. The [QA report](docs/qa-report.md) has results and what is not covered.
 
@@ -100,5 +100,5 @@ Claude Code wrote the code and documents under my direction. See the [AI log](AI
 - County tax rates are for owner-occupiers. Investors often pay more.
 - Rental yield leaves out rent lost and holding costs paid during the renovation.
 - A shortlist belongs to one browser. Clearing cookies loses it.
-- There is no limit on how fast someone can create sessions.
+- The limit on new sessions (100 per address in 10 minutes) is counted per server instance, so it slows a script but does not stop a determined attacker.
 - There is no screen for adding listings. New ones go through the seed file, and a new city needs a tax rate in the code.

@@ -150,8 +150,7 @@ export function StressTest({ id }: { id: string }) {
                           onClick={() => updateSettings({ scenario: c.scenario })}
                           className={`h-11 w-full rounded-md font-semibold tracking-tight transition-[box-shadow,filter] hover:brightness-95 aria-pressed:shadow-[inset_0_0_0_2.5px_var(--color-ink)] ${{ gain: "bg-[#bfead5] text-accent-strong", plain: "bg-sunken", loss: "bg-[#f8d6d1] text-[#8f1d14]" }[tone]}`}
                         >
-                          <span className="md:hidden">{percent(pct, 0)}</span>
-                          <span className="hidden md:inline">{percent(pct)}</span>
+                          <span className="text-xs md:text-base">{percent(pct)}</span>
                         </button>
                       </td>
                     );

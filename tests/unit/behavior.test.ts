@@ -138,6 +138,7 @@ describe("comparison highlight", () => {
     expect(bestOf([5, 9, null], "high")).toBe(9);
     expect(bestOf([5, 9], "low")).toBe(5);
     expect(bestOf([9, 9], "high")).toBeNull();
+    expect(bestOf([8.212, 8.188], "high", (n) => n.toFixed(1))).toBeNull();
     expect(bestOf([5, 9], undefined)).toBeNull();
   });
 });

@@ -4,7 +4,9 @@ import { sql } from "drizzle-orm";
 // A stand-in for the browser's cookie jar. Everything else, including Postgres, is real.
 const jar = new Map<string, string>();
 const cookieOptions = new Map<string, Record<string, unknown>>();
+let address = "192.0.2.1";
 vi.mock("next/headers", () => ({
+  headers: async () => new Headers({ "x-forwarded-for": address }),
   cookies: async () => ({
     get: (name: string) => (jar.has(name) ? { name, value: jar.get(name) } : undefined),
     set: (name: string, value: string, options: Record<string, unknown>) => {
@@ -17,7 +19,7 @@ vi.mock("next/headers", () => ({
 const { db } = await import("@/db/client");
 const { shortlistItems, sessions, properties } = await import("@/db/schema");
 const queries = await import("@/db/queries");
-const { currentSession } = await import("@/lib/session");
+const { currentSession, MAX_NEW_SESSIONS } = await import("@/lib/session");
 const shortlist = await import("@/app/api/shortlist/[id]/route");
 const settingsRoute = await import("@/app/api/settings/route");
 const { DEFAULT_SETTINGS } = await import("@/lib/settings");
@@ -156,4 +158,31 @@ describe("settings", () => {
     await db().execute(sql`update sessions set settings = '{"strategy":"old"}'`);
     expect(await queries.getSettings((await currentSession())!)).toEqual(DEFAULT_SETTINGS);
   });
+});
+
+describe("a script cannot create sessions without end", () => {
+  it("refuses new sessions past the limit, but keeps serving existing visitors and other addresses", async () => {
+    address = "198.51.100.7";
+    await save("P021");
+    const existing = jar.get(COOKIE)!;
+    for (let i = 1; i < MAX_NEW_SESSIONS; i++) {
+      jar.clear();
+      expect((await save("P021")).status).toBe(204);
+    }
+    jar.clear();
+    expect((await save("P021")).status).toBe(429);
+    expect(await db().$count(sessions)).toBe(MAX_NEW_SESSIONS);
+
+    jar.set(COOKIE, existing);
+    expect((await save("P023")).status).toBe(204);
+    jar.clear();
+    address = "198.51.100.8";
+    expect((await save("P021")).status).toBe(204);
+  });
+});
+
+it("removing a listing with an impossible ID does nothing", async () => {
+  await save("P021");
+  expect((await remove("\0")).status).toBe(204);
+  expect(await queries.getShortlist((await currentSession())!)).toEqual(["P021"]);
 });

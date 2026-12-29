@@ -9,9 +9,11 @@ export async function getListings(): Promise<Listing[]> {
   return db().select().from(properties).orderBy(asc(properties.id));
 }
 
-/** IDs reach this from URLs, so odd text (including bytes Postgres rejects) is simply "not found". */
+/** IDs arrive in URLs. Odd text, including bytes Postgres rejects, never reaches a query. */
+const isListingId = (id: string) => /^[\w-]{1,40}$/.test(id);
+
 export async function listingExists(id: string): Promise<boolean> {
-  if (!/^[\w-]{1,40}$/.test(id)) return false;
+  if (!isListingId(id)) return false;
   const rows = await db().select({ id: properties.id }).from(properties).where(eq(properties.id, id)).limit(1);
   return rows.length > 0;
 }
@@ -49,6 +51,7 @@ export async function addToShortlist(sessionId: string, propertyId: string): Pro
 }
 
 export async function removeFromShortlist(sessionId: string, propertyId: string): Promise<void> {
+  if (!isListingId(propertyId)) return;
   await db()
     .delete(shortlistItems)
     .where(and(eq(shortlistItems.sessionId, sessionId), eq(shortlistItems.propertyId, propertyId)));

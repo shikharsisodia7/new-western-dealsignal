@@ -32,13 +32,14 @@ function evaluate(listing: Listing, s: Settings): RankedListing {
 
   const isFlip = "roiPct" in active;
   const returnPct = isFlip ? active.roiPct : active.yieldOnCostPct;
+  const dollars = isFlip ? active.netProfit : active.noi;
   const target = isFlip ? s.assumptions.targetFlipRoiPct : s.assumptions.targetYieldPct;
   return {
     ...base,
     returnPct,
-    dollars: isFlip ? active.netProfit : active.noi,
+    dollars,
     maxOffer: active.maxOffer,
-    meetsTarget: asShown(returnPct) >= target,
+    meetsTarget: asShown(returnPct) >= target && dollars >= 0,
     unrankedReason: listing.status === "Pending" ? "Pending sale" : null,
   };
 }

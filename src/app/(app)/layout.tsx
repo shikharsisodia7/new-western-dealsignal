@@ -27,7 +27,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       <div className="flex">
         <Sidebar startCollapsed={jar.get(SIDEBAR_COOKIE)?.value === "collapsed"} />
         <div className="min-w-0 flex-1 pb-14 md:pb-0">
-          <main id="main" className="mx-auto max-w-[82rem] px-4 pt-6 pb-12 md:px-6 md:pt-8 lg:px-10">
+          <main id="main" className="mx-auto max-w-[82rem] px-4 pt-4 pb-12 md:px-6 md:pt-8 lg:px-10">
             {children}
           </main>
           <footer className="mx-auto max-w-[82rem] px-4 pb-8 text-xs text-muted md:px-6 lg:px-10">

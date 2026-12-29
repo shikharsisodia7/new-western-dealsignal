@@ -4,6 +4,15 @@ import { defineConfig, devices } from "@playwright/test";
 const deployed = process.env.E2E_BASE_URL;
 const PORT = 3111;
 
+// Slower engines, on request. Safari drops the secure session cookie over plain http, so run it against a deployed site.
+const extra = process.env.E2E_ALL_BROWSERS
+  ? [
+      { name: "firefox", use: { ...devices["Desktop Firefox"] } },
+      { name: "safari", use: { ...devices["Desktop Safari"] } },
+      { name: "iphone", use: { ...devices["iPhone 15"] } },
+    ]
+  : [];
+
 export default defineConfig({
   testDir: "tests/e2e",
   fullyParallel: true,
@@ -13,6 +22,7 @@ export default defineConfig({
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     { name: "mobile", use: { ...devices["Pixel 7"] } },
+    ...extra,
   ],
   webServer: deployed
     ? undefined

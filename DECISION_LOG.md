@@ -48,7 +48,7 @@ Accounts, alerts, maps, photos, a listing editor and AI-written summaries. None 
 
 Vercel and Neon's free plan, both in the eastern US. Extra cost is $0 a month, inside a Vercel team I already pay for.
 
-With 1,000 users tomorrow, the database's free compute allowance (100 compute-hours a month) would likely run out first, because every page view reads the listings. Caching them is the first fix. Session creation also has no rate limit.
+With 1,000 users tomorrow, the database's free compute allowance (100 compute-hours a month) would likely run out first, because every page view reads the listings. Caching them is the first fix. New sessions are limited per address, but each server counts alone, so real traffic needs a firewall rule.
 
 ## If I had one more week
 

@@ -96,6 +96,6 @@ Nothing was tuned to match either one.
 
 1. Hand-worked values for P021 are unit tests, written before the code.
 2. Reverse tests: buying at the "most you can pay" price must return exactly the target, for all 30 listings.
-3. `npm run verify:finance` recomputes 1,204 results from the CSV in Python with exact fractions and compares them, for both strategies, at baseline and under stress. CI runs it on every push.
+3. `npm run verify:finance` recomputes 7,696 results from the CSV in Python with exact fractions and compares them, for both strategies, at baseline and under stress. CI runs it on every push.
 
 The Python check was also written with AI, so it guards against coding slips more than against a shared misunderstanding. The hand calculation above is the check on the formulas themselves.

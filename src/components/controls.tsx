@@ -20,9 +20,10 @@ export function StrategySwitch({ dark }: { dark?: boolean }) {
         { value: "hold", label: TERMS.hold.name },
       ]}
       onChange={(strategy) => {
+        if (strategy === settings.strategy) return;
         // Repairs matter to both strategies. ARV, rent and vacancy shocks do not carry over.
         updateSettings({ strategy, scenario: { ...NO_SCENARIO, repairPct: settings.scenario.repairPct } });
-        if (strategy !== settings.strategy) setFilters(forStrategyChange(filters));
+        setFilters(forStrategyChange(filters));
       }}
     />
   );
@@ -63,7 +64,7 @@ export function ScenarioPresets() {
 /** The ranking measure and the scenario, side by side with their labels. */
 export function ViewControls({ rank = true }: { rank?: boolean }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-muted">
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted">
       {rank && (
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
           <span aria-hidden>Rank by</span>

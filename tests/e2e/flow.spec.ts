@@ -214,6 +214,27 @@ test("a failed save is undone and explained [expects errors]", async ({ page }) 
   ).toBeVisible();
 });
 
+test("quick clicks that both fail end on what the server holds [expects errors]", async ({ page }) => {
+  await page.goto("/");
+  await page.route("**/api/shortlist/**", async (r) => {
+    await new Promise((done) => setTimeout(done, 300));
+    await r.fulfill({ status: 500, body: "{}" });
+  });
+  const top = page.getByRole("region", { name: "Top three" });
+  await top.getByRole("button", { name: "Save 754 Mesquite Dr" }).click();
+  await top.getByRole("button", { name: "Remove 754 Mesquite Dr" }).click();
+  await expect(page.getByText("Could not remove that listing. Please try again.")).toBeVisible();
+  await expect(top.getByRole("button", { name: "Save 754 Mesquite Dr" })).toBeVisible();
+});
+
+test("a verdict on target never asks for money off", async ({ page }) => {
+  await page.goto("/property/P015");
+  await page.getByRole("button", { name: "Buy and hold" }).click();
+  await expect(page.getByText("Meets your 7% yield target")).toBeVisible();
+  await expect(page.getByText("The asking price is about the most to pay")).toBeVisible();
+  await expect(page.getByText(/off the asking price/)).toHaveCount(0);
+});
+
 test("an unknown listing is a real 404 [expects errors]", async ({ page }) => {
   const response = await page.goto("/property/NOPE");
   expect(response?.status()).toBe(404);

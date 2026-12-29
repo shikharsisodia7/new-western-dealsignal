@@ -58,7 +58,13 @@ export function DealProvider({ listings, initialSettings, initialShortlist, hasS
   const [settings, setSettings] = useState(initialSettings);
   const [shortlist, setShortlist] = useState(initialShortlist);
   const [filters, setFilters] = useState(NO_FILTERS);
-  const [notice, setNotice] = useState<string | null>(null);
+  // One message per kind of write, so a later success never hides an earlier failure.
+  const [failures, setFailures] = useState<Record<string, string | null>>({});
+  const notice = Object.values(failures).findLast(Boolean) ?? null;
+  const report = useCallback(
+    (key: string, message: string | null) => setFailures((f) => ({ ...f, [key]: message })),
+    [],
+  );
 
   const [enqueue] = useState(() => createWriteQueue(hasSession));
 
@@ -72,10 +78,12 @@ export function DealProvider({ listings, initialSettings, initialShortlist, hasS
     pending.current = null;
     enqueue("settings", async () => {
       const ok = await send("PUT", "/api/settings", next);
-      setNotice(ok ? null : "Your settings apply now but could not be saved. They may reset on refresh.");
+      // Kept so the next change, or leaving the page, tries again.
+      if (!ok) pending.current ??= next;
+      report("settings", ok ? null : "Your settings apply now but could not be saved. They may reset on refresh.");
       return ok;
     });
-  }, [enqueue]);
+  }, [enqueue, report]);
 
   useEffect(() => {
     const onHide = () => {
@@ -96,20 +104,29 @@ export function DealProvider({ listings, initialSettings, initialShortlist, hasS
     [settings, flushSettings],
   );
 
+  // What the server last confirmed, and each listing's newest click. Only the newest may undo itself.
+  const confirmed = useRef(new Set(initialShortlist));
+  const newest = useRef(new Map<string, symbol>());
+
   const toggleSaved = useCallback(
     (id: string) => {
       const saving = !shortlist.includes(id);
       const apply = (add: boolean) =>
         setShortlist((list) => (add ? [id, ...list.filter((x) => x !== id)] : list.filter((x) => x !== id)));
       apply(saving);
+      const click = Symbol(id);
+      newest.current.set(id, click);
       enqueue(id, async () => {
         const ok = await send(saving ? "PUT" : "DELETE", `/api/shortlist/${encodeURIComponent(id)}`);
-        if (!ok) apply(!saving);
-        setNotice(ok ? null : `Could not ${saving ? "save" : "remove"} that listing. Please try again.`);
+        if (ok && saving) confirmed.current.add(id);
+        if (ok && !saving) confirmed.current.delete(id);
+        if (newest.current.get(id) !== click) return ok;
+        if (!ok) apply(confirmed.current.has(id));
+        report(id, ok ? null : `Could not ${saving ? "save" : "remove"} that listing. Please try again.`);
         return ok;
       });
     },
-    [shortlist, enqueue],
+    [shortlist, enqueue, report],
   );
 
   const ranked = useMemo(() => rankListings(listings, settings), [listings, settings]);

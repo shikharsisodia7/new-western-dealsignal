@@ -4,7 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { rankGap } from "@/lib/finance/explain";
 import type { RankedListing } from "@/lib/finance/rank";
 import { money, percent, rateText } from "@/lib/format";
-import { describeFacts, targetFor, TERMS } from "@/lib/labels";
+import { describeFacts, estimated, targetFor, TERMS } from "@/lib/labels";
 import { checkListing } from "@/lib/quality";
 import { SummaryColumns } from "./column-chart";
 import { useDeals } from "./deal-provider";
@@ -53,48 +53,32 @@ export function TopDeal({ row, lead }: { row: RankedListing; lead: boolean }) {
         </span>
       </div>
 
-      <dl className={`flex flex-wrap items-end gap-x-8 gap-y-3 ${lead ? "mt-5" : "mt-3"}`}>
+      <dl className={`flex flex-wrap items-end gap-x-8 gap-y-3 ${lead ? "mt-4 md:mt-5" : "mt-3"}`}>
         <div>
-          <dt className={`text-sm ${muted}`}>{terms.returnName}</dt>
+          <dt className={`text-sm ${muted}`}>{estimated(terms.returnName)}</dt>
           <dd
-            className={`font-semibold tracking-[-0.04em] ${color} ${lead ? "text-6xl leading-none md:text-7xl" : "text-3xl"}`}
+            className={`font-semibold tracking-[-0.04em] ${color} ${lead ? "text-5xl leading-none md:text-7xl" : "text-3xl"}`}
           >
             {percent(row.returnPct)}
           </dd>
         </div>
         <div>
-          <dt className={`text-sm ${muted}`}>{terms.dollarsName}</dt>
+          <dt className={`text-sm ${muted}`}>{estimated(terms.dollarsName)}</dt>
           <dd
-            className={`font-semibold tracking-[-0.03em] ${lead ? "text-3xl" : "text-3xl"} ${tone === "loss" ? color : ""}`}
+            className={`font-semibold tracking-[-0.03em] ${lead ? "text-2xl md:text-3xl" : "text-3xl"} ${tone === "loss" ? color : ""}`}
           >
             {money(row.dollars)}
           </dd>
         </div>
       </dl>
 
-      {lead ? (
-        <div className="mt-5">
-          <SummaryColumns row={row} strategy={settings.strategy} />
-        </div>
-      ) : (
+      {!lead && (
         <div className="mt-3">
           <MoneyBar row={row} strategy={settings.strategy} />
         </div>
       )}
 
-      <dl
-        className={`flex flex-wrap gap-x-6 gap-y-1 text-sm ${lead ? "mt-5 border-t border-night-line pt-4" : "mt-3"}`}
-      >
-        <div className="flex gap-2">
-          <dt className={muted}>Asking</dt>
-          <dd className="font-medium">{money(l.listPrice)}</dd>
-        </div>
-        <div className="flex gap-2">
-          <dt className={muted}>Most to pay for {rateText(targetFor(settings))}</dt>
-          <dd className="font-medium">{row.maxOffer > 0 ? money(row.maxOffer) : "No price works"}</dd>
-        </div>
-      </dl>
-
+      {/* Warnings sit directly under the numbers they put in doubt. */}
       {warnings.length > 0 && (
         <ul
           aria-label="Verify first"
@@ -109,7 +93,18 @@ export function TopDeal({ row, lead }: { row: RankedListing; lead: boolean }) {
         </ul>
       )}
 
-      <div className="mt-auto flex flex-wrap gap-2 pt-4">
+      <dl className={`flex flex-wrap gap-x-6 gap-y-1 text-sm mt-3`}>
+        <div className="flex gap-2">
+          <dt className={muted}>Asking</dt>
+          <dd className="font-medium">{money(l.listPrice)}</dd>
+        </div>
+        <div className="flex gap-2">
+          <dt className={muted}>Most to pay for {rateText(targetFor(settings))}</dt>
+          <dd className="font-medium">{row.maxOffer > 0 ? money(row.maxOffer) : "No price works"}</dd>
+        </div>
+      </dl>
+
+      <div className={`flex flex-wrap gap-2 pt-4 ${lead ? "" : "mt-auto"}`}>
         <PropertyLink id={l.id} className={`button group flex-1 ${lead ? "button-mint" : "button-primary"}`}>
           <span className="flex items-center gap-2">
             See the math
@@ -118,6 +113,13 @@ export function TopDeal({ row, lead }: { row: RankedListing; lead: boolean }) {
         </PropertyLink>
         <SaveButton id={l.id} address={l.address} look={lead ? "night" : "standard"} />
       </div>
+
+      {/* Phones skip the chart to keep the card short. The property page has every step. */}
+      {lead && (
+        <div className="mt-auto hidden pt-6 md:block">
+          <SummaryColumns row={row} strategy={settings.strategy} />
+        </div>
+      )}
     </article>
   );
 }

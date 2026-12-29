@@ -5,7 +5,7 @@ import Link from "next/link";
 import { money, number, percent, rateText } from "@/lib/format";
 import { explainRank } from "@/lib/finance/explain";
 import type { RankedListing } from "@/lib/finance/rank";
-import { describeFacts, targetFor, TERMS } from "@/lib/labels";
+import { describeFacts, estimated, targetFor, TERMS } from "@/lib/labels";
 import { checkListing } from "@/lib/quality";
 import type { Settings } from "@/lib/settings";
 import { Breakdown } from "./breakdown";
@@ -104,23 +104,30 @@ export function PropertyScreen({ id }: { id: string }) {
 
         {row.returnPct !== null && row.dollars !== null && row.maxOffer !== null && l.listPrice !== null ? (
           <div className="mt-8 grid gap-x-12 gap-y-8 lg:grid-cols-[auto_minmax(0,1fr)]">
-            <dl className="flex flex-wrap items-end gap-x-10 gap-y-5">
+            <dl className="flex flex-wrap items-end gap-x-8 gap-y-5 md:gap-x-10">
               <div>
-                <dt className="text-sm text-night-muted">{terms.returnName}</dt>
+                <dt className="text-sm text-night-muted">{estimated(terms.returnName)}</dt>
                 <dd
-                  className={`text-7xl leading-none font-semibold tracking-[-0.045em] md:text-[5.5rem] ${{ gain: "text-mint", loss: "text-coral", plain: "" }[tone]}`}
+                  className={`text-5xl leading-none font-semibold tracking-[-0.045em] md:text-[5.5rem] ${{ gain: "text-mint", loss: "text-coral", plain: "" }[tone]}`}
                 >
                   {percent(row.returnPct)}
                 </dd>
               </div>
               <div>
-                <dt className="text-sm text-night-muted">{terms.dollarsName}</dt>
-                <dd className={`text-4xl font-semibold tracking-[-0.03em] ${tone === "loss" ? "text-coral" : ""}`}>
+                <dt className="text-sm text-night-muted">{estimated(terms.dollarsName)}</dt>
+                <dd
+                  className={`text-2xl font-semibold tracking-[-0.03em] md:text-4xl ${tone === "loss" ? "text-coral" : ""}`}
+                >
                   {money(row.dollars)}
                 </dd>
               </div>
             </dl>
-            <OfferRuler asking={l.listPrice} max={row.maxOffer} target={targetFor(settings)} />
+            <OfferRuler
+              asking={l.listPrice}
+              max={row.maxOffer}
+              target={targetFor(settings)}
+              meetsTarget={row.meetsTarget}
+            />
             <div className="grid gap-x-12 gap-y-3 border-t border-night-line pt-5 lg:col-span-2 lg:grid-cols-[minmax(0,1fr)_auto]">
               <div>
                 <p className={`font-semibold ${style}`}>{text}</p>

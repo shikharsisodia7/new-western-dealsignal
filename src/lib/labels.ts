@@ -8,6 +8,11 @@ export const TERMS: Record<Strategy, { name: string; returnName: string; dollars
   hold: { name: "Buy and hold", returnName: "Yield on cost", dollarsName: "NOI per year", targetUnit: "yield" },
 };
 
+/** "Estimated ROI", "Estimated net profit": says plainly that a headline figure is not a promise. */
+export function estimated(name: string): string {
+  return `Estimated ${/^[A-Z]{2}/.test(name) ? name : name.toLowerCase()}`;
+}
+
 export function targetFor(s: Settings): number {
   return s.strategy === "flip" ? s.assumptions.targetFlipRoiPct : s.assumptions.targetYieldPct;
 }

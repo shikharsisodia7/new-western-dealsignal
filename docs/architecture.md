@@ -20,7 +20,7 @@ Neon Postgres (us-east-1)
 
 | Folder | Job | Knows about |
 |---|---|---|
-| `src/lib/finance` | Returns, ranking, explanations, impact of each assumption | Nothing outside itself |
+| `src/lib/finance` | Returns, ranking, explanations, impact of each assumption | Only plain types and number formatting |
 | `src/lib` | Data checks, filters, formatting, settings, sessions | Finance types |
 | `src/db` | Schema and every query | Postgres |
 | `src/app/api` | Validates a write and calls one query | `src/lib`, `src/db` |
@@ -51,4 +51,4 @@ Neon Postgres (us-east-1)
 | Leaked secrets | Database code is marked `server-only`. Config errors name the variable, never its value |
 | Script injection | React escaping and a Content Security Policy. The policy still allows inline scripts, which Next.js needs without per-request nonces |
 
-**Not covered:** there is no rate limit on creating sessions. A script could fill the free database with empty shortlists. Vercel's firewall can add a limit before real use.
+**Session limit:** one address can start 100 sessions in 10 minutes, then gets a 429. The count is kept in server memory and the address is never stored. Each server instance counts alone, so this slows a script and does not stop a determined one. Vercel's firewall can add a shared limit before real use, but it is billed by usage on this plan.

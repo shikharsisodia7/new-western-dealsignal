@@ -140,7 +140,7 @@ export function CompareTable({ rows, strategy }: { rows: RankedListing[]; strate
             <GroupTitle title={g.title} span={rows.length + 1} />
             {g.measures.map((m) => {
               const values = rows.map(m.value);
-              const best = bestOf(values, m.better);
+              const best = bestOf(values, m.better, m.format);
               return (
                 <tr key={m.label} role="row" className={ROW} style={columns}>
                   <RowLabel>{m.label}</RowLabel>

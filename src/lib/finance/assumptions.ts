@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+// Zod tests for eval() to speed itself up. The site's security policy blocks eval, and Firefox logs each try.
+z.config({ jitless: true });
+
 /** A percentage entered by a person: 8 means 8%. */
 const pct = (min: number, max: number) => z.number().min(min).max(max);
 
