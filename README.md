@@ -83,10 +83,10 @@ Open http://localhost:3000.
 
 | Command | Covers |
 |---|---|
-| `npm test` | Return formulas, ranking, ties, filters, data checks, bad input (126 tests) |
+| `npm test` | Return formulas, ranking, ties, filters, data checks, bad input (131 tests) |
 | `npm run verify:finance` | Recomputes results in Python with exact fractions (7,696 checks, needs Python 3) |
 | `npm run test:integration` | API and database: persistence, visitor isolation, rejected requests (19 tests) |
-| `npm run test:e2e` | Core flow, accessibility and layout in desktop and phone browsers (37 tests) |
+| `npm run test:e2e` | Core flow, accessibility and layout in desktop and phone browsers (41 tests) |
 
 Before the browser tests, run `npx playwright install chromium` once and `npm run build`. The [QA report](docs/qa-report.md) has results and what is not covered.
 
