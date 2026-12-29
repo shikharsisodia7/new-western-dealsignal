@@ -7168,7 +7168,7 @@ The hidden tabs_context_mcp lookup did not respond within 8s. The Chrome extensi
 Result:
 
 ```
-{"voices":[{"voice_id":"[voice id]","name":"Shikhar","category":"cloned","description":"","created_at_unix":1796424198,"needs_verification":false},{"voice_id":"EqBn8Ma3baSDxEijMAMI","name":"Pip the Owl","category":"generated","description":"A young, curious, slightly squeaky owl, clear diction, not a baby voice. Character voice for the Pip reading demo.","created_at_unix":1794597069,"needs_verification":false}],"has_more":false}
+[voice list removed. The video uses the voice named "Shikhar", a clone of my own voice]
 ```
 
 ## Claude, Dec 29, 14:20:42 PST
