@@ -5,12 +5,14 @@ Results from 29 December 2026.
 | Check | Local | CI | Live site |
 |---|---|---|---|
 | Types, lint, formatting | Pass | Pass | |
-| Unit tests | 114 passed | Pass | |
+| Unit tests | 126 passed | Pass | |
 | Independent finance check | 7,696 checks, 0 mismatches | Pass | |
 | Integration tests | 19 passed | Pass | Not run: they refuse a hosted database |
-| Browser tests, desktop and phone | 31 passed, 1 skipped | Pass | 31 passed, 1 skipped |
+| Browser tests, desktop and phone | 37 passed, 3 skipped | Pass | 37 passed, 3 skipped |
 
-The skipped test checks keyboard use and runs on desktop only.
+The skipped tests cover keyboard use, column sorting and the sidebar, which apply to desktop only.
+
+These results are for the redesigned interface. Every calculated value was byte-identical before and after it.
 
 ## Checked by hand or script
 

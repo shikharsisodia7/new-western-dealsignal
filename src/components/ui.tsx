@@ -1,49 +1,46 @@
 "use client";
 
+import { Bookmark, TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
+import type { RankedListing } from "@/lib/finance/rank";
+import { percent } from "@/lib/format";
 import type { Check } from "@/lib/quality";
 import { useDeals } from "./deal-provider";
 
-export function SaveButton({ id, address, compact = false }: { id: string; address: string; compact?: boolean }) {
+export function SaveButton({
+  id,
+  address,
+  look = "standard",
+}: {
+  id: string;
+  address: string;
+  /** "icon" for dense rows, "primary" where saving is the main action. */
+  look?: "standard" | "icon" | "primary";
+}) {
   const { shortlist, toggleSaved } = useDeals();
   const saved = shortlist.includes(id);
+  const state = saved
+    ? "border-accent bg-accent-soft text-accent-strong hover:bg-accent-soft"
+    : look === "primary"
+      ? "button-primary"
+      : "";
   return (
     <button
       type="button"
       aria-pressed={saved}
       aria-label={`${saved ? "Remove" : "Save"} ${address}`}
+      title={saved ? "Remove from shortlist" : "Save to shortlist"}
       onClick={() => toggleSaved(id)}
-      className={`button ${compact ? "px-3" : ""} ${saved ? "border-navy bg-navy-soft" : ""}`}
+      className={`button ${look === "icon" ? "w-11 px-0 md:w-9" : ""} ${state}`}
     >
-      <svg
-        aria-hidden
-        viewBox="0 0 16 16"
-        className="size-4"
-        fill={saved ? "currentColor" : "none"}
-        stroke="currentColor"
-        strokeWidth="1.5"
-      >
-        <path d="M4 2.5h8v11l-4-3-4 3z" strokeLinejoin="round" />
-      </svg>
-      {saved ? "Saved" : "Save"}
+      <Bookmark aria-hidden className="size-4" fill={saved ? "currentColor" : "none"} />
+      {look !== "icon" && (saved ? "Saved" : look === "primary" ? "Save to shortlist" : "Save")}
     </button>
   );
 }
 
 export function WarningIcon() {
-  return (
-    <svg
-      aria-hidden
-      viewBox="0 0 16 16"
-      className="mt-0.5 size-4 shrink-0"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-    >
-      <path d="M8 2 14.5 13.5h-13z" strokeLinejoin="round" />
-      <path d="M8 6.5v3M8 11.4v.2" strokeLinecap="round" />
-    </svg>
-  );
+  return <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />;
 }
 
 export function CheckList({ checks }: { checks: Check[] }) {
@@ -56,7 +53,7 @@ export function CheckList({ checks }: { checks: Check[] }) {
           </span>
           <div className="text-sm">
             <p className="font-medium">{c.title}</p>
-            <p className="text-muted">{c.detail}</p>
+            <p className="mt-0.5 text-muted">{c.detail}</p>
           </div>
         </li>
       ))}
@@ -64,26 +61,26 @@ export function CheckList({ checks }: { checks: Check[] }) {
   );
 }
 
-/** Buttons where exactly one is on. */
+/** Buttons where exactly one is on. `strong` marks the choice that changes the whole page. */
 export function Segmented<T extends string>(props: {
   label: string;
   value: T;
   options: { value: T; label: string }[];
   onChange: (value: T) => void;
+  strong?: boolean;
 }) {
+  const on = props.strong
+    ? "aria-pressed:bg-accent aria-pressed:text-white"
+    : "aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-raised aria-pressed:ring-1 aria-pressed:ring-control";
   return (
-    <div
-      role="group"
-      aria-label={props.label}
-      className="inline-flex self-start rounded border border-[#8896a5] bg-surface p-0.5"
-    >
+    <div role="group" aria-label={props.label} className="inline-flex self-start rounded-md bg-sunken p-1">
       {props.options.map((o) => (
         <button
           key={o.value}
           type="button"
           aria-pressed={o.value === props.value}
           onClick={() => props.onChange(o.value)}
-          className="h-10 rounded-sm px-3.5 text-sm font-medium whitespace-nowrap text-muted hover:text-ink aria-pressed:bg-navy aria-pressed:text-white md:h-9"
+          className={`h-9 rounded px-2.5 text-sm sm:px-3 font-medium whitespace-nowrap text-muted transition-colors hover:text-ink md:h-7 ${on} ${props.strong ? "md:h-8 md:px-4" : ""}`}
         >
           {o.label}
         </button>
@@ -101,16 +98,34 @@ export function Metric({
   label: string;
   value: ReactNode;
   note?: ReactNode;
-  tone?: "plain" | "gain" | "loss";
+  tone?: Tone;
 }) {
-  const color = { plain: "", gain: "text-gain", loss: "text-loss" }[tone];
   return (
     <div>
       <dt className="text-sm text-muted">{label}</dt>
-      <dd className={`text-2xl font-semibold tracking-tight ${color}`}>{value}</dd>
+      <dd className={`mt-0.5 text-2xl font-semibold tracking-tight ${TONES[tone]}`}>{value}</dd>
       {note && <dd className="mt-0.5 text-sm text-muted">{note}</dd>}
     </div>
   );
 }
 
-export const toneOf = (n: number | null) => (n === null ? "plain" : n < 0 ? "loss" : "gain");
+type Tone = "plain" | "gain" | "loss";
+const TONES: Record<Tone, string> = { plain: "", gain: "text-accent", loss: "text-loss" };
+
+/** Green is reserved for returns that meet the visitor's target, so it always means something. */
+export function toneOf(row: RankedListing): Tone {
+  if (row.dollars !== null && row.dollars < 0) return "loss";
+  return row.meetsTarget ? "gain" : "plain";
+}
+
+export function ReturnPill({ row }: { row: RankedListing }) {
+  if (row.returnPct === null) return <span className="text-muted">Unavailable</span>;
+  const tone = toneOf(row);
+  const style = { gain: "bg-accent-soft text-accent-strong", loss: "text-loss", plain: "" }[tone];
+  return (
+    <span className={`-mr-2 inline-block rounded px-2 py-0.5 font-semibold ${style}`}>
+      {percent(row.returnPct)}
+      {tone === "gain" && <span className="sr-only"> (meets target)</span>}
+    </span>
+  );
+}

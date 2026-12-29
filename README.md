@@ -18,7 +18,7 @@ The obvious shortcut misleads her. 28 of the 30 sample listings show a positive 
 
 Try it in this order:
 
-1. **Deals.** The best three listings come first, with ROI, net profit, and warnings about data that looks wrong. Switch between **Fix and flip** and **Buy and hold**: the measures and the order both change.
+1. **Discover deals.** The best three listings come first, with ROI, net profit, and warnings about data that looks wrong. Switch between **Fix and flip** and **Buy and hold**: the measures and the order both change.
 2. **What if.** Press **Both** to raise repairs 20% and cut resale value 10%. Every listing is recalculated and ranked again.
 3. **See the math.** One page per property: a verdict, the most Maya can pay, every cost with its formula, and a stress test.
 4. **Save** two or three, then open **Shortlist** to compare them side by side. It is still there after a refresh.
@@ -30,7 +30,7 @@ Try it in this order:
 
 ## Key decisions
 
-Full reasoning is in the [decision log](DECISION_LOG.md). The top three:
+Full reasoning is in the [decision log](DECISION_LOG.md), and the interface choices are in the [redesign notes](docs/redesign.md). The top three:
 
 1. **Rank by one visible return, not a composite score.** Flips use ROI and rentals use yield on cost. Net profit sits beside ROI and can be used to rank instead.
 2. **Flag suspicious data, never hide it.** The top flip is marked "New" after 87 days. Maya sees the warning and decides.
@@ -83,10 +83,10 @@ Open http://localhost:3000.
 
 | Command | Covers |
 |---|---|
-| `npm test` | Return formulas, ranking, ties, filters, data checks, bad input (114 tests) |
+| `npm test` | Return formulas, ranking, ties, filters, data checks, bad input (126 tests) |
 | `npm run verify:finance` | Recomputes results in Python with exact fractions (7,696 checks, needs Python 3) |
 | `npm run test:integration` | API and database: persistence, visitor isolation, rejected requests (19 tests) |
-| `npm run test:e2e` | Core flow, accessibility and layout in desktop and phone browsers (31 tests) |
+| `npm run test:e2e` | Core flow, accessibility and layout in desktop and phone browsers (37 tests) |
 
 Before the browser tests, run `npx playwright install chromium` once and `npm run build`. The [QA report](docs/qa-report.md) has results and what is not covered.
 

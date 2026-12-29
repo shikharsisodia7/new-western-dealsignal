@@ -11,6 +11,7 @@ export function StrategySwitch() {
   const { settings, updateSettings, filters, setFilters } = useDeals();
   return (
     <Segmented
+      strong
       label="Investment strategy"
       value={settings.strategy}
       options={[
@@ -47,20 +48,31 @@ const same = (a: Scenario, b: Scenario) =>
 
 export function ScenarioPresets() {
   const { settings, updateSettings } = useDeals();
+  const presets = PRESETS.filter((p) => p.strategies.includes(settings.strategy));
   return (
-    <div role="group" aria-label="What-if scenario" className="flex flex-wrap items-center gap-2">
-      <span className="mr-1 text-sm font-medium">What if</span>
-      {PRESETS.filter((p) => p.strategies.includes(settings.strategy)).map((p) => (
-        <button
-          key={p.id}
-          type="button"
-          aria-pressed={same(p.scenario, settings.scenario)}
-          onClick={() => updateSettings({ scenario: p.scenario })}
-          className="h-10 rounded border border-[#8896a5] bg-surface px-3 text-sm hover:bg-navy-soft aria-pressed:border-navy aria-pressed:bg-navy-soft aria-pressed:font-medium md:h-8"
-        >
-          {p.label}
-        </button>
-      ))}
+    <Segmented
+      label="What-if scenario"
+      value={presets.find((p) => same(p.scenario, settings.scenario))?.id ?? ""}
+      options={presets.map((p) => ({ value: p.id, label: p.label }))}
+      onChange={(id) => updateSettings({ scenario: presets.find((p) => p.id === id)?.scenario ?? NO_SCENARIO })}
+    />
+  );
+}
+
+/** The ranking measure and the scenario, side by side with their labels. */
+export function ViewControls({ rank = true }: { rank?: boolean }) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-muted">
+      {rank && (
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+          <span aria-hidden>Rank by</span>
+          <RankBySwitch />
+        </div>
+      )}
+      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+        <span aria-hidden>What if</span>
+        <ScenarioPresets />
+      </div>
     </div>
   );
 }
@@ -72,7 +84,7 @@ export function ScenarioNotice() {
   return (
     <p
       role="status"
-      className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded border border-[#e3c078] bg-caution-soft px-4 py-2.5 text-sm"
+      className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-caution-line bg-caution-soft px-4 py-2.5 text-sm"
     >
       <span>
         <strong className="font-semibold">Scenario on:</strong> {describeScenario(settings.scenario)}. All results and

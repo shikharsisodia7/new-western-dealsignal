@@ -1,5 +1,6 @@
 "use client";
 
+import { RotateCcw } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
 import {
   assumptionsSchema,
@@ -169,13 +170,13 @@ function NumberField({ label, unit, value, range, onCommit, children }: NumberFi
 
   return (
     <div>
-      <label htmlFor={id} className="font-medium">
+      <label htmlFor={id} className="text-sm font-medium">
         {label}
       </label>
       <div className="mt-1 flex items-center gap-2">
         <input
           id={id}
-          className="field max-w-24 aria-invalid:border-loss"
+          className="field max-w-24"
           inputMode="decimal"
           value={draft ?? String(value)}
           aria-invalid={rejected !== null}
@@ -228,6 +229,20 @@ function ImpactText({ strategy, value, stepLabel }: { strategy: Strategy; value:
   );
 }
 
+function Section(props: { id: string; title: string; intro: string; children: ReactNode }) {
+  return (
+    <section aria-labelledby={props.id} className="panel grid gap-x-10 gap-y-5 p-5 lg:grid-cols-[13rem_minmax(0,1fr)]">
+      <div>
+        <h2 id={props.id} className="section-title">
+          {props.title}
+        </h2>
+        <p className="mt-1 text-sm text-muted">{props.intro}</p>
+      </div>
+      <div>{props.children}</div>
+    </section>
+  );
+}
+
 export function AssumptionsScreen() {
   const { listings, settings, updateSettings } = useDeals();
   const a = settings.assumptions;
@@ -271,25 +286,27 @@ export function AssumptionsScreen() {
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">Assumptions</h1>
-          <p className="mt-1 max-w-prose text-muted">
+          <h1 className="page-title">Assumptions</h1>
+          <p className="mt-0.5 max-w-prose text-sm text-muted">
             Every modeled number starts here. Change one and all listings are recalculated and ranked again.
           </p>
         </div>
         <button type="button" className="button" disabled={!changed} onClick={() => commit(DEFAULT_ASSUMPTIONS)}>
+          <RotateCcw aria-hidden className="size-4" />
           Restore defaults
         </button>
       </div>
       <ScenarioNotice />
 
-      <section aria-labelledby="targets" className="panel p-5 md:p-6">
-        <h2 id="targets" className="text-lg font-semibold">
-          Your targets
-        </h2>
-        <div className="mt-4 grid gap-6 md:grid-cols-3">
+      <Section
+        id="targets"
+        title="Your targets"
+        intro="What a deal must earn to count as good. These are your preferences."
+      >
+        <div className="grid gap-x-8 gap-y-6 md:grid-cols-2">
           {target(
             "targetFlipRoiPct",
             "Flip ROI you want",
@@ -301,33 +318,24 @@ export function AssumptionsScreen() {
             "Your preference, not a market fact. Compare it with what your money could earn elsewhere.",
           )}
         </div>
-      </section>
+      </Section>
 
-      <section aria-labelledby="flip" className="panel p-5 md:p-6">
-        <h2 id="flip" className="text-lg font-semibold">
-          Flip costs
-        </h2>
-        <div className="mt-4 grid gap-x-8 gap-y-6 md:grid-cols-2">
+      <Section id="flip" title="Flip costs" intro="What it costs to buy, hold and sell a renovated home.">
+        <div className="grid gap-x-8 gap-y-6 md:grid-cols-2">
           {FLIP_FIELDS.map((f) => field(f, f.key === "buyingPct" ? ["flip", "hold"] : ["flip"]))}
         </div>
-      </section>
+      </Section>
 
-      <section aria-labelledby="hold" className="panel p-5 md:p-6">
-        <h2 id="hold" className="text-lg font-semibold">
-          Rental costs
-        </h2>
-        <div className="mt-4 grid gap-x-8 gap-y-6 md:grid-cols-2">{HOLD_FIELDS.map((f) => field(f, ["hold"]))}</div>
-      </section>
+      <Section id="hold" title="Rental costs" intro="What comes out of the rent each year.">
+        <div className="grid gap-x-8 gap-y-6 md:grid-cols-2">{HOLD_FIELDS.map((f) => field(f, ["hold"]))}</div>
+      </Section>
 
-      <section aria-labelledby="local" className="panel p-5 md:p-6">
-        <h2 id="local" className="text-lg font-semibold">
-          Tax and insurance by location
-        </h2>
-        <p className="mt-1 max-w-prose text-sm text-muted">
-          Yearly cost as a share of home value. Used in both strategies: on the purchase price while a flip is held, and
-          on the ARV once a rental is renovated.
-        </p>
-        <h3 className="mt-5 font-semibold">Property tax</h3>
+      <Section
+        id="local"
+        title="Tax and insurance by location"
+        intro="Yearly cost as a share of home value. Flips pay it on the purchase price while held. Rentals pay it on the ARV once renovated."
+      >
+        <h3 className="text-sm font-semibold">Property tax</h3>
         <p className="max-w-prose text-sm text-muted">
           What owner-occupiers pay in each city&apos;s main county. Investors usually pay more because they cannot claim
           homestead exemptions. Source: <SourceLink source={SOURCES.tax} />
@@ -347,12 +355,12 @@ export function AssumptionsScreen() {
             );
           })}
         </div>
-        <h3 className="mt-6 font-semibold">Homeowner insurance</h3>
+        <h3 className="mt-6 text-sm font-semibold">Homeowner insurance</h3>
         <p className="max-w-prose text-sm text-muted">
           Average state premium for $300,000 of dwelling cover, divided by $300,000. Source:{" "}
           <SourceLink source={SOURCES.insurance} />
         </p>
-        <div className="mt-3 grid grid-cols-2 gap-4 md:grid-cols-5">
+        <div className="mt-3 grid grid-cols-2 gap-4 md:grid-cols-4">
           {INSURANCE_STATES.map((state) => {
             const next = (n: number) => ({ ...a, insurancePctByState: { ...a.insurancePctByState, [state]: n } });
             return (
@@ -368,7 +376,7 @@ export function AssumptionsScreen() {
           })}
         </div>
         <div className="mt-6 max-w-md">{field(UPLIFT_FIELD, ["flip", "hold"])}</div>
-      </section>
+      </Section>
 
       <Formulas />
     </div>

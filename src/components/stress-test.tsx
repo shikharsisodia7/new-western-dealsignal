@@ -6,6 +6,7 @@ import { rankListings } from "@/lib/finance/rank";
 import { money, percent, shownDifference } from "@/lib/format";
 import { describeScenario, PRESETS, TERMS } from "@/lib/labels";
 import { useDeals } from "./deal-provider";
+import { toneOf } from "./ui";
 
 const SLIDERS: Record<
   "flip" | "hold",
@@ -41,51 +42,79 @@ export function StressTest({ id }: { id: string }) {
   }, [listings, settings, strategy, scenario, id]);
 
   const baseline = rows[0].result;
+  const now = rows.find((r) => r.current)?.result;
+  const readout =
+    now && now.returnPct !== null && now.dollars !== null
+      ? [
+          { label: terms.returnName, value: percent(now.returnPct), tone: toneOf(now) },
+          { label: terms.dollarsName, value: money(now.dollars), tone: now.dollars < 0 ? "loss" : "plain" } as const,
+          { label: "Rank", value: now.rank === null ? "None" : `#${now.rank}`, tone: "plain" } as const,
+        ]
+      : [];
 
   return (
-    <section aria-labelledby="stress" className="panel p-5 md:p-6">
-      <h2 id="stress" className="text-lg font-semibold">
-        What if the estimates are wrong?
-      </h2>
-      <p className="mt-1 text-sm text-muted">Moving a slider re-ranks every listing, not just this one.</p>
+    <section aria-labelledby="stress" className="panel overflow-hidden">
+      <div className="p-5">
+        <h2 id="stress" className="section-title">
+          What if the estimates are wrong?
+        </h2>
+        <p className="mt-0.5 text-sm text-muted">Moving a slider re-ranks every listing, not just this one.</p>
 
-      <div className="mt-4 grid gap-x-8 gap-y-4 md:grid-cols-3">
-        {SLIDERS[strategy].map((s) => {
-          const value = scenario[s.key];
-          const text = `${value > 0 ? "+" : value < 0 ? "\u2212" : ""}${Math.abs(value)}${s.unit}`;
-          return (
-            <label key={s.key} className="block text-sm">
-              <span className="flex justify-between">
-                {s.label} <span className="font-semibold">{text}</span>
-              </span>
-              <input
-                type="range"
-                className="mt-1 h-8 w-full accent-navy"
-                min={s.min}
-                max={s.max}
-                step={1}
-                value={value}
-                aria-valuetext={text}
-                onChange={(e) => updateSettings({ scenario: { ...scenario, [s.key]: Number(e.target.value) } })}
-              />
-            </label>
-          );
-        })}
+        <div className="mt-4 grid gap-x-8 gap-y-5 md:grid-cols-2">
+          <div className="space-y-3">
+            {SLIDERS[strategy].map((s) => {
+              const value = scenario[s.key];
+              const text = `${value > 0 ? "+" : value < 0 ? "\u2212" : ""}${Math.abs(value)}${s.unit}`;
+              return (
+                <label key={s.key} className="block text-sm">
+                  <span className="flex justify-between">
+                    {s.label} <span className="font-semibold">{text}</span>
+                  </span>
+                  <input
+                    type="range"
+                    className="mt-1 h-8 w-full accent-accent"
+                    min={s.min}
+                    max={s.max}
+                    step={1}
+                    value={value}
+                    aria-valuetext={text}
+                    onChange={(e) => updateSettings({ scenario: { ...scenario, [s.key]: Number(e.target.value) } })}
+                  />
+                </label>
+              );
+            })}
+            {!isBaseline(scenario) && (
+              <button
+                type="button"
+                className="link min-h-6 text-sm"
+                onClick={() => updateSettings({ scenario: NO_SCENARIO })}
+              >
+                Reset sliders
+              </button>
+            )}
+          </div>
+          <dl
+            aria-label="Result with these sliders"
+            className="flex flex-wrap content-center items-center justify-between gap-x-5 gap-y-3 self-start rounded-md bg-paper px-5 py-4"
+          >
+            {readout.map((r) => (
+              <div key={r.label}>
+                <dt className="text-sm text-muted">{r.label}</dt>
+                <dd
+                  className={`mt-0.5 text-xl font-semibold tracking-tight ${{ gain: "text-accent", loss: "text-loss", plain: "" }[r.tone]}`}
+                >
+                  {r.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </div>
-      {!isBaseline(scenario) && (
-        <button
-          type="button"
-          className="link mt-2 min-h-6 text-sm"
-          onClick={() => updateSettings({ scenario: NO_SCENARIO })}
-        >
-          Reset sliders
-        </button>
-      )}
 
-      <table className="mt-4 w-full text-sm">
+      <table className="w-full border-t border-line text-sm">
         <thead className="text-muted">
-          <tr className="border-b border-line [&>th]:py-2 [&>th]:pr-2 [&>th]:font-medium">
-            <th scope="col" className="pl-2 text-left">
+          <tr className="border-b border-line [&>th]:py-2 [&>th]:pr-5 [&>th]:font-medium">
+            <th scope="col" className="pl-5 text-left">
               Scenario
             </th>
             <th scope="col" className="text-right">
@@ -118,9 +147,9 @@ export function StressTest({ id }: { id: string }) {
               <tr
                 key={label}
                 aria-current={current || undefined}
-                className="border-b border-line last:border-0 aria-[current=true]:bg-navy-soft [&>td]:py-2.5 [&>td]:pr-2 [&>td]:text-right"
+                className="border-b border-line last:border-0 aria-[current=true]:bg-accent-soft [&>td]:py-2 [&>td]:pr-5 [&>td]:text-right"
               >
-                <th scope="row" className="py-2.5 pr-2 pl-2 text-left font-normal">
+                <th scope="row" className="py-2 pr-2 pl-5 text-left font-normal">
                   {label}
                   {current && <span className="text-muted"> (showing)</span>}
                 </th>

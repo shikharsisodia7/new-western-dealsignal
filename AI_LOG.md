@@ -18,11 +18,13 @@
 - **A risky test.** The integration tests delete all sessions. Pointed at the live database, they would have erased real shortlists. Claude noticed and made them refuse any database that is not local.
 - **An unsupported number.** Claude first told me 8 listings had a positive spread but lost money. With sourced costs it is 6.
 
+- **Color without meaning.** Claude's first interface colored every gain green, so 17 of 25 deals looked good. I asked for a redesign based on professional products on Mobbin. Now only the 9 deals that meet the target are green. See the [redesign notes](docs/redesign.md).
+
 ## How I verified the work
 
 - One property was worked out by hand before the code was written. See the [methodology](docs/financial-methodology.md).
 - A Python script recomputes the results from the CSV with exact fractions: 7,696 checks, no mismatches. AI wrote it too, so it catches slips better than shared misunderstandings.
-- 114 unit, 19 integration and 31 browser tests pass. The browser tests also ran on the live site.
+- 126 unit, 19 integration and 37 browser tests pass. The browser tests also ran on the live site.
 - Edge cases included missing and zero values, a database outage, a forged cookie and requests from another site.
 
 ## What I did without AI
@@ -33,6 +35,7 @@ The session record shows these decisions came in my messages:
 - Ranking flips by ROI for capital efficiency, with net profit prominent and sortable
 - Requiring sourced assumptions, all of them editable
 - Flagging suspicious listings and keeping them in the list
+- Asking for a full redesign, with the visual direction and the products to study
 
 _Add: anything you checked by hand, wrote or tested yourself, and what you would not trust AI to do on a team._
 

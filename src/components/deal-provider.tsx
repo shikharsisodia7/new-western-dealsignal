@@ -123,8 +123,8 @@ export function DealProvider({ listings, initialSettings, initialShortlist, hasS
   return (
     <DealContext value={value}>
       {children}
-      <div role="status" className="fixed inset-x-4 bottom-4 z-20 mx-auto max-w-md empty:hidden">
-        {notice && <p className="rounded bg-ink px-4 py-3 text-sm text-white shadow-lg">{notice}</p>}
+      <div role="status" className="fixed inset-x-4 bottom-18 z-30 md:bottom-4 mx-auto max-w-md empty:hidden">
+        {notice && <p className="rounded-md bg-ink px-4 py-3 text-sm text-white shadow-lg">{notice}</p>}
       </div>
     </DealContext>
   );

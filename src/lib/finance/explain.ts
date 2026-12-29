@@ -2,6 +2,24 @@ import type { Settings } from "@/lib/settings";
 import { money, percent, shownDifference } from "@/lib/format";
 import type { RankedListing } from "./rank";
 
+/** Distance to the next deal: the runner-up for first place, otherwise the deal one place above. */
+function gapToNeighbor(ranked: RankedListing[], row: RankedListing, s: Settings) {
+  if (row.rank === null || row.returnPct === null || row.dollars === null) return null;
+  const inOrder = ranked.filter((r) => r.rank !== null);
+  const neighbor = row.rank === 1 ? inOrder[1] : inOrder[row.rank - 2];
+  if (!neighbor || neighbor.returnPct === null || neighbor.dollars === null) return null;
+  const gap =
+    s.rankBy === "return"
+      ? `${Math.abs(shownDifference(row.returnPct, neighbor.returnPct)).toFixed(1)} points`
+      : money(Math.abs(row.dollars - neighbor.dollars));
+  return { text: `${gap} ${row.rank === 1 ? "ahead of" : "behind"} #${neighbor.rank}`, neighbor };
+}
+
+/** The ranking reason in a few words, such as "3.7 points ahead of #2". */
+export function rankGap(ranked: RankedListing[], row: RankedListing, s: Settings): string | null {
+  return gapToNeighbor(ranked, row, s)?.text ?? null;
+}
+
 /** One or two plain sentences on why a listing sits where it does, using its own numbers. */
 export function explainRank(ranked: RankedListing[], id: string, s: Settings): string {
   const row = ranked.find((r) => r.listing.id === id);
@@ -23,15 +41,7 @@ export function explainRank(ranked: RankedListing[], id: string, s: Settings): s
 
   if (row.rank === null) return `${result} It has no rank because the sale is pending.`;
 
-  const inOrder = ranked.filter((r) => r.rank !== null);
-  const neighbor = row.rank === 1 ? inOrder[1] : inOrder[row.rank - 2];
-  const place = `Ranks #${row.rank} of ${inOrder.length}.`;
-  if (!neighbor || neighbor.returnPct === null || neighbor.dollars === null) return `${place} ${result}`;
-
-  const gap =
-    s.rankBy === "return"
-      ? `${Math.abs(shownDifference(row.returnPct, neighbor.returnPct)).toFixed(1)} points`
-      : money(Math.abs(row.dollars - neighbor.dollars));
-  const relation = row.rank === 1 ? "ahead of" : "behind";
-  return `${place} ${result} That is ${gap} ${relation} #${neighbor.rank}, ${neighbor.listing.address}.`;
+  const place = `Ranks #${row.rank} of ${ranked.filter((r) => r.rank !== null).length}.`;
+  const gap = gapToNeighbor(ranked, row, s);
+  return gap ? `${place} ${result} That is ${gap.text}, ${gap.neighbor.listing.address}.` : `${place} ${result}`;
 }

@@ -93,6 +93,57 @@ test("a return limit does not carry over to the other strategy", async ({ page }
   await expect(page.getByText("Enter a number", { exact: true })).toBeVisible();
 });
 
+test("search and filter chips narrow the list and can be removed one by one", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("searchbox", { name: "Search" }).fill("houston");
+  await page.getByRole("button", { name: "Meets my target" }).click();
+  const chips = page.getByRole("list", { name: "Active filters" });
+  await expect(chips.getByRole("button", { name: /^Remove filter/ })).toHaveCount(2);
+  const both = Number((await listed(page).textContent())!.match(/\d+/)![0]);
+  await chips.getByRole("button", { name: "Remove filter: Meets target" }).click();
+  const searchOnly = Number((await listed(page).textContent())!.match(/\d+/)![0]);
+  expect(searchOnly).toBeGreaterThan(both);
+  await chips.getByRole("button", { name: "Clear all" }).click();
+  await expect(listed(page)).toHaveText("Showing 30 of 30 listings");
+});
+
+test("column headings sort the table and say so", async ({ page, isMobile }) => {
+  test.skip(isMobile, "phones sort with a menu");
+  await page.goto("/");
+  const first = page.getByRole("table").getByRole("rowheader").first();
+  const price = page.getByRole("columnheader", { name: "Price" });
+  await price.getByRole("button").click();
+  await expect(price).toHaveAttribute("aria-sort", "ascending");
+  await expect(first).toContainText("4166 Pine Ave");
+  await price.getByRole("button").click();
+  await expect(price).toHaveAttribute("aria-sort", "descending");
+  await expect(first).toContainText("5718 Elm Blvd");
+});
+
+test("the sidebar stays collapsed after a refresh", async ({ page, isMobile }) => {
+  test.skip(isMobile, "phones use tabs");
+  await page.goto("/");
+  await page.getByRole("button", { name: "Collapse sidebar" }).click();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Expand sidebar" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Assumptions" })).toBeVisible();
+});
+
+test("the comparison names trade-offs and never praises a loss", async ({ page }) => {
+  for (const [id, address] of [
+    ["P010", "8936 Ash Blvd"],
+    ["P014", "3973 Cedar Ln"],
+  ]) {
+    await page.goto(`/property/${id}`);
+    const saved = savedResponse(page);
+    await page.getByRole("button", { name: `Save ${address}` }).click();
+    await saved;
+  }
+  await page.getByRole("link", { name: "Compare saved" }).click();
+  await expect(page.getByText("Every one loses money")).toHaveCount(3);
+  await expect(page.getByRole("row", { name: /^Net profit/ })).not.toContainText("(best)");
+});
+
 test("a scenario changes results everywhere and can be undone", async ({ page }) => {
   await page.goto("/property/P021");
   await expect(page.getByText("47.0% ROI")).toBeVisible();
@@ -114,7 +165,7 @@ test("editing an assumption re-ranks, rejects nonsense, and restores", async ({ 
   await expect(selling).toHaveValue("8");
   await selling.fill("20");
   await selling.blur();
-  await page.getByRole("link", { name: "Deals", exact: true }).click();
+  await page.getByRole("link", { name: "Discover deals" }).click();
   await expect(page.getByRole("region", { name: "Top three" }).getByText("50.7%")).toHaveCount(0);
   await page.getByRole("link", { name: "Assumptions" }).click();
   await page.getByRole("button", { name: "Restore defaults" }).click();

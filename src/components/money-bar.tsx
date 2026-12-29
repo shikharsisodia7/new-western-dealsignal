@@ -14,10 +14,9 @@ const COLORS: Record<Part, string> = {
 interface Props {
   row: RankedListing;
   strategy: Strategy;
-  legend?: boolean;
 }
 
-export function MoneyBar({ row, strategy, legend = false }: Props) {
+export function MoneyBar({ row, strategy }: Props) {
   const split = splitMoney(row, strategy);
   if (!split) return null;
 
@@ -27,7 +26,7 @@ export function MoneyBar({ row, strategy, legend = false }: Props) {
 
   return (
     <div>
-      <div role="img" aria-label={summary} className="flex h-3 gap-0.5 overflow-hidden rounded-r">
+      <div role="img" aria-label={summary} className="flex h-2 gap-0.5 overflow-hidden rounded-xs">
         {split.drawn.map((s) => (
           <div
             key={s.label}
@@ -37,16 +36,6 @@ export function MoneyBar({ row, strategy, legend = false }: Props) {
           />
         ))}
       </div>
-      {legend && (
-        <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
-          {all.map((s) => (
-            <li key={s.label} className="flex items-center gap-2">
-              <span aria-hidden className={`size-2.5 rounded-xs ${COLORS[s.part]}`} />
-              {s.label} <span className="text-ink">{money(s.value)}</span>
-            </li>
-          ))}
-        </ul>
-      )}
     </div>
   );
 }
@@ -77,7 +66,7 @@ const KEYS: Record<Strategy, { intro: string; items: [Part, string][] }> = {
 /** One color key for a group of bars. */
 export function MoneyKey({ strategy }: { strategy: Strategy }) {
   return (
-    <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
+    <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
       <p>{KEYS[strategy].intro}</p>
       <ul className="flex flex-wrap gap-x-4 gap-y-1">
         {KEYS[strategy].items.map(([part, label]) => (

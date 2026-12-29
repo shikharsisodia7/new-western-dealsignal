@@ -25,7 +25,7 @@ const HOLD: [string, string][] = [
 function List({ title, items }: { title: string; items: [string, string][] }) {
   return (
     <div>
-      <h3 className="font-semibold">{title}</h3>
+      <h3 className="text-sm font-semibold">{title}</h3>
       <dl className="mt-2 space-y-2.5 text-sm">
         {items.map(([name, formula]) => (
           <div key={name}>
@@ -40,15 +40,15 @@ function List({ title, items }: { title: string; items: [string, string][] }) {
 
 export function Formulas() {
   return (
-    <section aria-labelledby="formulas" className="panel p-5 md:p-6">
-      <h2 id="formulas" className="text-lg font-semibold">
+    <section aria-labelledby="formulas" className="panel p-5">
+      <h2 id="formulas" className="section-title">
         Formulas and ranking rules
       </h2>
       <div className="mt-4 grid gap-8 md:grid-cols-2">
         <List title="Fix and flip" items={FLIP} />
         <List title="Buy and hold" items={HOLD} />
       </div>
-      <h3 className="mt-6 font-semibold">How listings are ranked</h3>
+      <h3 className="mt-6 text-sm font-semibold">How listings are ranked</h3>
       <ul className="mt-2 max-w-prose list-disc space-y-1.5 pl-5 text-sm text-muted">
         <li>
           Flips rank by ROI and rentals by yield on cost, compared at full precision. You can switch to dollars instead.
@@ -58,7 +58,7 @@ export function Formulas() {
         <li>Pending sales and listings with missing figures are shown but not ranked.</li>
         <li>Suspicious data is flagged and never changes the rank. You decide whether to believe it.</li>
       </ul>
-      <h3 className="mt-6 font-semibold">What this leaves out</h3>
+      <h3 className="mt-6 text-sm font-semibold">What this leaves out</h3>
       <ul className="mt-2 max-w-prose list-disc space-y-1.5 pl-5 text-sm text-muted">
         <li>
           Purchases are modeled in cash, so there is no loan interest and no cash-on-cash return. Borrowing would lower

@@ -1,24 +1,28 @@
 @import "tailwindcss";
 
 @theme {
-  --color-paper: #f4f6f8;
+  --color-paper: #f7f6f3;
+  --color-sunken: #efede8;
   --color-surface: #ffffff;
-  --color-ink: #10202f;
-  --color-muted: #51606f;
-  --color-line: #d5dce3;
-  --color-navy: #1c3553;
-  --color-navy-soft: #e6ecf3;
-  --color-gain: #0b6b4a;
-  --color-gain-soft: #e2f1ea;
+  --color-ink: #17212b;
+  --color-muted: #59636e;
+  --color-line: #e4e1da;
+  --color-control: #8b929a;
+  --color-accent: #0b6b4f;
+  --color-accent-strong: #085540;
+  --color-accent-soft: #e3f1ec;
   --color-loss: #a8261c;
-  --color-loss-soft: #fbe9e7;
-  --color-caution: #8a5200;
-  --color-caution-soft: #fdf2dc;
+  --color-loss-soft: #fbeae8;
+  --color-caution: #855000;
+  --color-caution-soft: #fdf5e4;
+  --color-caution-line: #ead2a0;
   --color-bar-price: #1c3553;
   --color-bar-repairs: #5a7da6;
   --color-bar-costs: #a3b9d1;
   --color-bar-gain: #15875f;
-  --font-sans: var(--font-plex), system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --text-xs: 0.75rem;
+  --shadow-raised: 0 1px 2px rgb(23 33 43 / 0.06);
 }
 
 @layer base {
@@ -29,7 +33,7 @@
   }
 
   :focus-visible {
-    outline: 3px solid #2f6fb7;
+    outline: 2px solid var(--color-accent);
     outline-offset: 2px;
   }
 
@@ -48,23 +52,31 @@
 
 @layer components {
   .panel {
-    @apply rounded-md border border-line bg-surface;
+    @apply rounded-lg border border-line bg-surface;
+  }
+
+  .page-title {
+    @apply text-[1.375rem] leading-7 font-semibold tracking-tight md:text-2xl md:leading-8;
+  }
+
+  .section-title {
+    @apply text-base font-semibold tracking-tight;
   }
 
   .field {
-    @apply h-11 w-full rounded border border-[#8896a5] bg-surface px-3 text-base text-ink md:h-10 md:text-sm;
+    @apply h-11 w-full rounded-md border border-control bg-surface px-3 text-base text-ink transition-colors placeholder:text-[#6d7680] hover:border-ink aria-invalid:border-loss md:h-9 md:px-2.5 md:text-sm;
   }
 
   .button {
-    @apply inline-flex h-11 items-center justify-center gap-2 rounded border border-[#8896a5] bg-surface px-4 text-sm font-medium text-ink hover:bg-navy-soft disabled:opacity-50 md:h-10;
+    @apply inline-flex h-11 items-center justify-center gap-2 rounded-md border border-control bg-surface px-3.5 text-sm font-medium whitespace-nowrap text-ink transition-colors hover:border-ink hover:bg-paper disabled:pointer-events-none disabled:opacity-50 md:h-9;
   }
 
   .button-primary {
-    @apply border-navy bg-navy text-white hover:bg-[#274970];
+    @apply border-accent bg-accent text-white hover:border-accent-strong hover:bg-accent-strong;
   }
 
   .link {
-    @apply font-medium text-[#1d5593] underline decoration-1 underline-offset-3 hover:decoration-2;
+    @apply font-medium text-accent underline decoration-1 underline-offset-3 hover:text-accent-strong hover:decoration-2;
   }
 }
 
