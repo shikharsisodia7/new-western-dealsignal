@@ -4,6 +4,7 @@
 
 - **ChatGPT:** helped prepare my first detailed prompt.
 - **Claude Code (Opus 5.6):** research, planning, code, tests, deployment and first drafts of these documents. It also ran separate agents to read sources and to review the finished code without seeing the earlier reasoning.
+- **ElevenLabs:** narrates the walkthrough video with a clone of my own voice, which I authorized. Claude drafted the narration, and the video says the voice is a clone.
 
 ## Three prompts that mattered
 
@@ -17,7 +18,6 @@
 - **Misleading results.** A 20% ROI filter became a 20% yield filter after switching strategy and hid every rental. A property showing "7.0%" was marked below a 7% target. The comparison marked the smaller of two losses as "best". The reviewer found all three.
 - **A risky test.** The integration tests delete all sessions. Pointed at the live database, they would have erased real shortlists. Claude noticed and made them refuse any database that is not local.
 - **An unsupported number.** Claude first told me 8 listings had a positive spread but lost money. With sourced costs it is 6.
-
 - **Color without meaning.** Claude's first interface colored every gain green, so 17 of 25 deals looked good. I asked for a redesign based on professional products on Mobbin. Now only the 9 deals that meet the target are green. See the [redesign notes](docs/redesign.md).
 
 ## How I verified the work
