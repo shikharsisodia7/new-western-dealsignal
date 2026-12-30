@@ -4,7 +4,7 @@
 
 - **ChatGPT:** helped prepare my first detailed prompt.
 - **Claude Code (Opus 5.6):** research, planning, code, tests, deployment and first drafts of these documents. It also ran separate agents to read sources and to review the finished code without seeing the earlier reasoning.
-- **ElevenLabs:** voice audio for the walkthrough video. Claude drafted the script.
+- **ElevenLabs:** generated the narration in the walkthrough video, using a clone of my own voice that I authorized. Claude drafted the script.
 
 ## Three prompts that mattered
 
@@ -26,7 +26,7 @@
 
 - One property was worked out by hand before the code was written. See the [methodology](docs/financial-methodology.md).
 - A Python script recomputes the results from the CSV with exact fractions: 7,696 checks, no mismatches. AI wrote it too, so it catches slips better than shared misunderstandings.
-- 133 unit, 21 integration and 45 browser tests pass. On the live site they also ran in Firefox and Safari's engine.
+- 133 unit and 21 integration tests pass. On the live site, 114 browser tests pass across Chromium, Firefox and Safari's engine.
 - Edge cases included missing and zero values, a database outage, a forged cookie and requests from another site.
 
 ## What I did without AI
@@ -44,5 +44,6 @@ _Add: anything you checked by hand, wrote or tested yourself, and what you would
 
 ## Full history
 
-- Claude Code: [docs/ai-transcript.md](docs/ai-transcript.md), exported from the session log with private details removed
-- ChatGPT: _add share link_
+- Claude Code: [main session](docs/ai-transcript.md) and [research and review agents](docs/ai-transcript-agents.md), exported from the session logs. Removed private details are marked
+- ElevenLabs: every request is in the main session, because Claude Code sent them
+- ChatGPT: _share link pending_

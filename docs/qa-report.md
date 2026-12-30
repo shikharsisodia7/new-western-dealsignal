@@ -1,6 +1,6 @@
 # QA report
 
-Results from 29 December 2026.
+Results from 29 December 2026. The unit, finance and integration checks were run again during the final audit, with the same results.
 
 | Check | Local | CI | Live site |
 |---|---|---|---|

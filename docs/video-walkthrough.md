@@ -1,6 +1,6 @@
 # Video walkthrough
 
-A 3:39 recording of the live app at 1920 by 1080. Claude Code drafted the script and recorded the screen with Playwright.
+A 3:39 recording of the live app at 1920 by 1080. Claude Code drafted the script and recorded the screen with Playwright. The [AI log](../AI_LOG.md) lists every AI tool used.
 
 | Time | Topic | On screen |
 |---|---|---|

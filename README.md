@@ -4,7 +4,7 @@ DealSignal helps a real estate investor pick the 3 listings worth a closer look 
 
 **Live URL:** https://new-western-dealsignal.vercel.app (no login)
 **Track:** 1, Investor Marketplace
-**Video walkthrough:** _to be added_
+**Video walkthrough:** _link pending_
 
 ![Ranked deals with the top three first](docs/images/deals.png)
 
@@ -94,7 +94,7 @@ Before the browser tests, run `npx playwright install chromium` once and `npm ru
 
 ## AI usage
 
-Claude Code wrote the code and documents under my direction. See the [AI log](AI_LOG.md) and the [full interaction history](docs/ai-transcript.md).
+Claude Code wrote the code and documents under my direction. See the [AI log](AI_LOG.md), the [interaction history](docs/ai-transcript.md) and the [research and review agents' history](docs/ai-transcript-agents.md).
 
 ## Known limitations
 
